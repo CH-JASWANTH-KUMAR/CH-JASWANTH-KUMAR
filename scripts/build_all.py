@@ -29,9 +29,10 @@ from PIL import Image, ImageChops
 from _theme import ICONS_OUT, PROJECT_SCREENSHOTS_DIR, ROOT, get_tokens, load_content
 from build_cards import build_cards, resolve_project_screenshot
 from build_icons import build_icons
+from generate_minecraft import generate_minecraft_gif
 from generate_panda import generate_panda
 from generate_portrait import generate_portrait
-from generate_snake import generate_snake_gif
+from generate_ronaldo import generate_ronaldo_card
 from generate_timeline import generate_timeline_gif, generate_works_index_gif
 from process_logos import process_all_logos
 from process_screenshots import process_all_screenshots
@@ -47,6 +48,7 @@ EXPECTED_SOURCE_HASHES = {
     "assets/source/logos/intern-company-logos/webbheads.jpeg": "1fffa15660983c8e579aad5caa485a5a19a076abf7ad315e8613dcb02add5b71",
     "assets/source/logos/intern-company-logos/flashin.jpeg": "06c85d0f1a78f9ce1f39583a3c03fa9a32e7b466379cf50a86349e91c72f6ef4",
     "assets/source/logos/intern-company-logos/outdbox.jpeg": "4ab7349931240324ca2aae682e702e8993ba2bb407dbb363eef4872473df911c",
+    "assets/source/ronaldo.jpeg": "fb375a159167a5b293414de563a57a9f5d139f535a73e5d4fb99f57e589a8269",
 }
 
 FORBIDDEN_README_PATTERNS = (
@@ -58,7 +60,10 @@ FORBIDDEN_README_PATTERNS = (
     "AI-VISIBILITY-SCORE",
     "terminal.py",
     "prefers-color-scheme: light",
+    "contribution-snake.gif",
     "Designed in Risograph Studio · CH Jaswanth Kumar Chettupalli · Built from content.json",
+    "—",
+    "&mdash;",
     "mailto:",
 )
 
@@ -83,7 +88,7 @@ def project_cell_html(proj: dict[str, Any]) -> str:
     return (
         f'<td width="50%" valign="top">\n'
         f'      <a href="{primary_href}">\n'
-        f'        <img src="./{proj["image"]}" alt="{proj["index"]} {proj["name"]} — {proj["category"]}: {proj["description"]}" width="100%">\n'
+        f'        <img src="./{proj["image"]}" alt="{proj["index"]} {proj["name"]} · {proj["category"]}: {proj["description"]}" width="100%">\n'
         f'      </a>\n'
         f'      <div align="right"><sub>{action_row}</sub></div>\n'
         f'    </td>'
@@ -100,30 +105,31 @@ def render_readme(content: dict[str, Any]) -> Path:
     proj_intro = proj_sec.get("intro", "A selection of products, experiments and systems I've worked on.")
     footer = content["footer"]
     quote = footer["quote"]
+    views_url = footer["profile_views"]["url"]
     linkedin_cta = footer.get("linkedin_cta", "CONNECT ON LINKEDIN")
 
     p1, p2, p3, p4 = projects[0], projects[1], projects[2], projects[3]
 
-    readme = f"""<!-- Generated from content.json by scripts/build_all.py — edit content.json, then rebuild. -->
+    readme = f"""<!-- Generated from content.json by scripts/build_all.py - edit content.json, then rebuild. -->
 
 <div align="center">
 
-<!-- SECTION 01 — EDITORIAL PORTRAIT HERO -->
-<img src="./assets/generated/hero.png" alt="{profile['masthead_name']} — {profile['designation']}, {profile['institution']}" width="100%">
+<!-- SECTION 01: EDITORIAL PORTRAIT HERO -->
+<img src="./assets/generated/hero.png" alt="{profile['masthead_name']} · {profile['designation']}, {profile['institution']}" width="100%">
 
 <br>
 
-<!-- SECTION 02 — EXPERIENCE, CURRENT ROLE & COMMUNITIES -->
+<!-- SECTION 02: EXPERIENCE, CURRENT ROLE & COMMUNITIES -->
 <img src="./assets/generated/experience-timeline.gif" alt="Experience: Co-Founder at Flashin Studio (100K+ raised); formerly Xentro, Webbheads, Out D Box Agency; FORGE Network leadership and communities" width="100%">
 
 </div>
 
 <br>
 
-<!-- SECTION 03 — SELECTED WORKS (EQUAL-SIZED 2x2 GRID) -->
+<!-- SECTION 03: SELECTED WORKS (EQUAL-SIZED 2x2 GRID) -->
 <p align="left">
   <img src="./assets/generated/works-index.gif" alt="" width="14" height="14" align="absmiddle">&nbsp;
-  <strong>{proj_eyebrow}</strong> &nbsp;&mdash;&nbsp; <sub>{proj_intro}</sub>
+  <strong>{proj_eyebrow}</strong> &nbsp;&middot;&nbsp; <sub>{proj_intro}</sub>
 </p>
 
 <table width="100%" cellspacing="8" cellpadding="0" border="0">
@@ -139,22 +145,24 @@ def render_readme(content: dict[str, Any]) -> Path:
 
 <div align="center">
 
-<!-- SECTION 04 — RECOGNITION & ENGINEERING FOCUS -->
-<img src="./assets/generated/credentials.png" alt="Recognition and Engineering Focus — {profile['full_name']}" width="100%">
+<!-- SECTION 04: RECOGNITION & ENGINEERING FOCUS -->
+<img src="./assets/generated/credentials.png" alt="Recognition and Engineering Focus · {profile['full_name']}" width="100%">
 
 <br>
 
-<!-- SECTION 05 — ANIMATED GITHUB CONTRIBUTION SNAKE -->
-<img src="./{footer['snake_gif']}" alt="Animated GitHub contribution snake for @CH-JASWANTH-KUMAR in Risograph Studio palette" width="100%">
+<!-- SECTION 05: GITHUB CONTRIBUTIONS WITH MINECRAFT PIXEL ADVENTURER -->
+<img src="./{footer['contribution_gif']}" alt="GitHub contribution chart for @CH-JASWANTH-KUMAR with animated Minecraft-style pixel adventurer" width="100%">
+
+<br>
+
+<!-- SECTION 06: CRISTIANO RONALDO EDITORIAL QUOTE -->
+<a href="{quote['source_url']}">
+  <img src="./{quote['card_output']}" alt="{quote['text']} - {quote['author']}" width="100%">
+</a>
 
 <p>
-  <img src="./{footer['panda_gif']}" alt="Original animated pixel-art red panda" width="112">
+  <img src="{views_url}" alt="Profile views" height="20" align="absmiddle">&nbsp;&nbsp;&nbsp;&middot;&nbsp;&nbsp;&nbsp;<img src="./{footer['panda_gif']}" alt="Original animated pixel-art red panda" width="76" align="absmiddle">
 </p>
-
-<blockquote>
-  <p><em>&ldquo;{quote['text']}&rdquo;</em></p>
-  <sub>&mdash; <a href="{quote['source_url']}">{quote['author']}</a></sub>
-</blockquote>
 
 <p>
   <a href="{linkedin_url}"><img src="./assets/generated/icons/social/linkedin.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;<strong>{linkedin_cta}</strong></a>
@@ -223,26 +231,43 @@ def validate(content: dict[str, Any], readme_path: Path) -> None:
         if "palette=github-light" in wf_text or "prefers-color-scheme: light" in wf_text:
             errors.append("Workflow contains forbidden light-mode palette configuration")
 
-    # 7. Confirm contribution snake is a valid multi-frame looping animated GIF that visibly moves
-    snake_path = ROOT / content["footer"]["snake_gif"]
-    snake_frames = 0
-    if not snake_path.is_file():
-        errors.append(f"Missing contribution snake GIF: {snake_path.relative_to(ROOT)}")
+    # 7. Confirm Minecraft contribution GIF is a valid multi-frame looping animated GIF that visibly moves
+    contrib_path = ROOT / content["footer"]["contribution_gif"]
+    contrib_frames = 0
+    if not contrib_path.is_file():
+        errors.append(f"Missing contribution GIF: {contrib_path.relative_to(ROOT)}")
     else:
-        with Image.open(snake_path) as sim:
+        with Image.open(contrib_path) as sim:
             if sim.format != "GIF":
-                errors.append(f"Contribution snake is not a valid GIF (got {sim.format})")
-            snake_frames = getattr(sim, "n_frames", 1)
-            if snake_frames <= 1:
-                errors.append(f"Contribution snake GIF is static (n_frames={snake_frames})")
+                errors.append(f"Contribution animation is not a valid GIF (got {sim.format})")
+            contrib_frames = getattr(sim, "n_frames", 1)
+            if contrib_frames <= 1:
+                errors.append(f"Contribution GIF is static (n_frames={contrib_frames})")
             if sim.info.get("loop") != 0:
-                errors.append(f"Contribution snake GIF does not loop infinitely (loop={sim.info.get('loop')})")
+                errors.append(f"Contribution GIF does not loop infinitely (loop={sim.info.get('loop')})")
             sim.seek(0)
             f0 = sim.convert("RGB")
-            sim.seek(min(snake_frames - 1, snake_frames // 2))
+            sim.seek(min(contrib_frames - 1, contrib_frames // 2))
             f_mid = sim.convert("RGB")
             if ImageChops.difference(f0, f_mid).getbbox() is None:
-                errors.append("Contribution snake GIF frames do not visibly change")
+                errors.append("Contribution GIF frames do not visibly change")
+            # Confirm consecutive frames differ on movement
+            sim.seek(min(1, contrib_frames - 1))
+            f1 = sim.convert("RGB")
+            if ImageChops.difference(f0, f1).getbbox() is None:
+                errors.append("Consecutive frames 0 and 1 are identical")
+
+    # 7b. Confirm profile-view counter URL is present exactly once and before LinkedIn
+    views_url = content["footer"]["profile_views"]["url"]
+    if text.count(views_url) != 1:
+        errors.append(f"Expected profile-view counter exactly once, found {text.count(views_url)}")
+    if text.index(views_url) > text.index(linkedin_url):
+        errors.append("Profile-view counter must appear before the final LinkedIn link")
+
+    # 7c. Confirm Ronaldo quote card exists
+    quote_card = ROOT / content["footer"]["quote"]["card_output"]
+    if not quote_card.is_file():
+        errors.append(f"Missing Ronaldo quote card: {quote_card.relative_to(ROOT)}")
 
     # 8. Confirm project screenshots directory exists
     if not PROJECT_SCREENSHOTS_DIR.is_dir():
@@ -278,55 +303,60 @@ def validate(content: dict[str, Any], readme_path: Path) -> None:
     print(f"  - Preserved source assets intact: {len(EXPECTED_SOURCE_HASHES)}/{len(EXPECTED_SOURCE_HASHES)}")
     print(f"  - Generated Iconoir SVGs validated: {len(icon_svgs)} (explicit palette, 0 currentColor, 0 Ochre Gold)")
     print(f"  - Project cards identical dimensions: {next(iter(card_dims))}")
-    print(f"  - Contribution snake GIF: {snake_frames} frames, looping, motion verified")
+    print(f"  - Minecraft contribution GIF: {contrib_frames} frames, looping, deterministic motion verified")
+    print("  - Profile-view counter: Komarev flat-square E85D3F (placed before LinkedIn)")
     print(f"  - README image references verified: {len(img_refs)}")
-    print(f"  - LinkedIn standalone link count: {linkedin_count} (end of README)")
-    print(f"  - Project screenshots preserved & detected: {detected_shots}/{len(content['projects'])}")
-    print("  - Old branding line removed, email hidden, dark-only")
+    print(f"  - LinkedIn standalone link count: {linkedin_count} (final element)")
+    print("  - Old snake & branding line removed, email hidden, dark-only")
 
 
 def main() -> None:
     content = load_content()
-    print("[1/9] Building unified Risograph Iconoir SVG library ...")
+    print("[1/10] Building unified Risograph Iconoir SVG library ...")
     icons = build_icons()
-    print(f"      -> {len(icons)} SVGs under assets/generated/icons/")
+    print(f"       -> {len(icons)} SVGs under assets/generated/icons/")
 
-    print("[2/9] Normalizing company logos (Warm Paper monochrome) ...")
+    print("[2/10] Normalizing company logos (Warm Paper monochrome) ...")
     logos = process_all_logos()
     for name, path in logos.items():
-        print(f"      -> {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)")
+        print(f"       -> {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)")
 
-    print("[3/9] Preserving 16:9 project screenshot derivatives ...")
+    print("[3/10] Preserving 16:9 project screenshot derivatives ...")
     shots = process_all_screenshots()
     for name, path in shots.items():
-        print(f"      -> {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)")
+        print(f"       -> {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)")
 
-    print("[4/9] Generating Risograph portrait derivative ...")
+    print("[4/10] Generating Risograph portrait derivative ...")
     portrait = generate_portrait()
-    print(f"      -> {portrait.relative_to(ROOT)} ({portrait.stat().st_size // 1024} KB)")
+    print(f"       -> {portrait.relative_to(ROOT)} ({portrait.stat().st_size // 1024} KB)")
 
-    print("[5/9] Generating refined Experience GIF & index mark ...")
+    print("[5/10] Generating refined Experience GIF & index mark ...")
     tl = generate_timeline_gif()
     wi = generate_works_index_gif()
-    print(f"      -> {tl.relative_to(ROOT)} ({tl.stat().st_size // 1024} KB)")
-    print(f"      -> {wi.relative_to(ROOT)} ({wi.stat().st_size // 1024} KB)")
+    print(f"       -> {tl.relative_to(ROOT)} ({tl.stat().st_size // 1024} KB)")
+    print(f"       -> {wi.relative_to(ROOT)} ({wi.stat().st_size // 1024} KB)")
 
-    print("[6/9] Generating real animated GitHub Contribution Snake GIF ...")
-    snake, snake_n = generate_snake_gif(do_fetch=False)
-    print(f"      -> {snake.relative_to(ROOT)} ({snake_n} frames, {snake.stat().st_size // 1024} KB)")
+    print("[6/10] Generating Minecraft-style contribution GIF ...")
+    mc_gif, mc_n = generate_minecraft_gif(do_fetch=False)
+    print(f"       -> {mc_gif.relative_to(ROOT)} ({mc_n} frames, {mc_gif.stat().st_size // 1024} KB)")
 
-    print("[7/9] Generating original pixel-art red panda GIF ...")
+    print("[7/10] Generating original pixel-art red panda GIF ...")
     panda = generate_panda()
-    print(f"      -> {panda.relative_to(ROOT)} ({panda.stat().st_size // 1024} KB)")
+    print(f"       -> {panda.relative_to(ROOT)} ({panda.stat().st_size // 1024} KB)")
 
-    print("[8/9] Rendering editorial cards (equal-sized 2x2 project grid) ...")
+    print("[8/10] Generating editorial Ronaldo portrait & quote card ...")
+    r_port, r_card = generate_ronaldo_card()
+    print(f"       -> {r_port.relative_to(ROOT)} ({r_port.stat().st_size // 1024} KB)")
+    print(f"       -> {r_card.relative_to(ROOT)} ({r_card.stat().st_size // 1024} KB)")
+
+    print("[9/10] Rendering editorial cards (equal-sized 2x2 project grid) ...")
     cards = build_cards(regenerate_snake=False)
     for card in cards:
-        print(f"      -> {card.relative_to(ROOT)} ({card.stat().st_size // 1024} KB)")
+        print(f"       -> {card.relative_to(ROOT)} ({card.stat().st_size // 1024} KB)")
 
-    print("[9/9] Building semantic README.md & validating ...")
+    print("[10/10] Building semantic README.md & validating ...")
     readme_path = render_readme(content)
-    print(f"      -> {readme_path.relative_to(ROOT)}")
+    print(f"       -> {readme_path.relative_to(ROOT)}")
     validate(content, readme_path)
 
 

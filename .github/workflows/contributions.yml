@@ -1,4 +1,4 @@
-name: Generate Contribution Snake
+name: Generate Contribution Animation
 
 on:
   schedule:
@@ -29,15 +29,15 @@ jobs:
       - name: Install Pillow
         run: python -m pip install --upgrade pillow
 
-      - name: Generate animated Risograph contribution snake GIF
-        run: python scripts/generate_snake.py --fetch
+      - name: Generate Minecraft-style contribution GIF
+        run: python scripts/generate_minecraft.py --fetch
 
-      - name: Commit updated snake GIF
+      - name: Commit updated contribution GIF
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet assets/generated/contribution-snake.gif assets/generated/contributions-data.json; then
-            git add assets/generated/contribution-snake.gif assets/generated/contributions-data.json
-            git commit -m "chore: update animated contribution snake GIF"
+          if ! git diff --quiet assets/generated/contribution-minecraft.gif assets/generated/contributions-data.json; then
+            git add assets/generated/contribution-minecraft.gif assets/generated/contributions-data.json
+            git commit -m "chore: update Minecraft contribution animation GIF"
             git push
           fi

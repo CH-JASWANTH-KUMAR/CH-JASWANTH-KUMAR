@@ -550,20 +550,20 @@
     "quote": {
       "text": "Talent without work is nothing and work without talent is nothing. They have to work together.",
       "author": "Cristiano Ronaldo",
-      "source_url": "https://www.vogue.pt/sports-issue-english-version-competition-spirit"
+      "source_url": "https://www.vogue.pt/sports-issue-english-version-competition-spirit",
+      "source_photo": "assets/source/ronaldo.jpeg",
+      "portrait_output": "assets/generated/ronaldo-portrait.png",
+      "card_output": "assets/generated/ronaldo-quote.png"
     },
-    "snake_gif": "assets/generated/contribution-snake.gif",
+    "contribution_gif": "assets/generated/contribution-minecraft.gif",
+    "profile_views": {
+      "provider": "komarev",
+      "username": "CH-JASWANTH-KUMAR",
+      "base": 0,
+      "previous_count_recovered": false,
+      "url": "https://komarev.com/ghpvc/?username=CH-JASWANTH-KUMAR&label=PROFILE+VIEWS&color=E85D3F&style=flat-square&abbreviated=false"
+    },
     "panda_gif": "assets/generated/pixel-red-panda.gif",
-    "linkedin_cta": "CONNECT ON LINKEDIN",
-    "snake_palette": {
-      "color_snake": "#E85D3F",
-      "color_dots": [
-        "#1E1A17",
-        "#4E2D24",
-        "#823E2D",
-        "#B64E36",
-        "#E85D3F"
-      ]
-    }
+    "linkedin_cta": "CONNECT ON LINKEDIN"
   }
 }
