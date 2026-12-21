@@ -167,12 +167,27 @@
   },
   "experience": [
     {
-      "id": "xentro",
+      "id": "flashin",
       "index": "01",
+      "organization": "Flashin Studio",
+      "role": "Co-Founder",
+      "status": "current",
+      "period": "May 2026 – Present",
+      "highlight": "100K+ raised",
+      "source_logo": "assets/source/logos/intern-company-logos/flashin.jpeg",
+      "logo_path": "assets/generated/logos/flashin.png",
+      "logo_status": "ready",
+      "show_in_timeline": true,
+      "source": "user-confirmed"
+    },
+    {
+      "id": "xentro",
+      "index": "02",
       "organization": "Xentro",
       "role": "Frontend Developer",
+      "status": "former",
+      "label": "Former Intern",
       "period": "Aug 2025 – Mar 2026",
-      "summary": "Modular frontend architecture, reusable typed UI systems, and role-based workflows.",
       "source_logo": "assets/source/logos/intern-company-logos/xentro.jpeg",
       "logo_path": "assets/generated/logos/xentro.png",
       "logo_status": "ready",
@@ -188,49 +203,36 @@
           "period": "Mar 2026 – May 2026"
         }
       ],
-      "audit_note": "Discrepancy flagged: user confirmed overall end date Mar 2026; LinkedIn lists a second role 'Frontend Head' (Mar 2026 – May 2026). Preserving confirmed Mar 2026 publicly until clarified."
+      "audit_note": "User-confirmed overall range Aug 2025 – Mar 2026 preserved publicly."
     },
     {
       "id": "webbheads",
-      "index": "02",
+      "index": "03",
       "organization": "Webbheads",
       "role": "Software Developer",
+      "status": "former",
+      "label": "Former Intern",
       "period": "Sep 2025 – Sep 2026",
-      "summary": "Web development including the official company website built with Framer.",
       "source_logo": "assets/source/logos/intern-company-logos/webbheads.jpeg",
       "logo_path": "assets/generated/logos/webbheads.png",
       "logo_status": "ready",
       "show_in_timeline": true,
       "source": "user-confirmed",
-      "audit_note": "Discrepancy flagged: user confirmed start date Sep 2025; LinkedIn displays Oct 2025. Preserving Sep 2025 publicly."
+      "audit_note": "User-confirmed start date Sep 2025 preserved publicly."
     },
     {
       "id": "outdbox",
-      "index": "03",
+      "index": "04",
       "organization": "Out D Box Agency",
       "role": "Website Developer Intern",
+      "status": "former",
+      "label": "Former Intern",
       "period": "Nov 2025 – Dec 2025",
-      "summary": "Designed and built the responsive official agency website in Framer; earned Certificate of Appreciation.",
       "source_logo": "assets/source/logos/intern-company-logos/outdbox.jpeg",
       "logo_path": "assets/generated/logos/outdbox.png",
       "logo_status": "ready",
       "show_in_timeline": true,
-      "source": "linkedin-listed",
-      "recognition_note": "Certificate of Appreciation for contribution."
-    },
-    {
-      "id": "flashin",
-      "index": "04",
-      "organization": "Flashin Studio",
-      "role": null,
-      "period": "May 2026 – Present",
-      "summary": null,
-      "source_logo": "assets/source/logos/intern-company-logos/flashin.jpeg",
-      "logo_path": "assets/generated/logos/flashin.png",
-      "logo_status": "ready",
-      "show_in_timeline": false,
-      "source": "needs-confirmation",
-      "audit_note": "Confirmed dates (May 2026 – Present), but role title is missing. Hidden from public timeline until role is confirmed."
+      "source": "user-confirmed"
     }
   ],
   "additional_experience": [
@@ -335,6 +337,7 @@
         "Node.js"
       ],
       "repo_url": "https://github.com/CH-JASWANTH-KUMAR/privacy_ai",
+      "live_url": null,
       "link_label": "REPO",
       "icon_path": "assets/generated/icons/projects/agentkavach.svg",
       "source_screenshot": "assets/source/project-screenshots/AgentKavach.png",
@@ -342,8 +345,10 @@
       "image": "assets/generated/projects/agentkavach.png",
       "verified": true,
       "url_verified": true,
+      "live_verified": false,
       "tech_verified": true,
-      "source": "repo-verified"
+      "source": "repo-verified",
+      "audit_note": "Local Chrome extension with loopback Node.js 24 backend (no public Vercel deployment)."
     },
     {
       "id": "chapterlens",
@@ -357,6 +362,7 @@
         "Client-Side Processing"
       ],
       "repo_url": "https://github.com/CH-JASWANTH-KUMAR/chapterlens",
+      "live_url": "https://chapterlens-five.vercel.app",
       "link_label": "REPO",
       "icon_path": "assets/generated/icons/projects/chapterlens.svg",
       "source_screenshot": "assets/source/project-screenshots/chapterlens.png",
@@ -364,6 +370,7 @@
       "image": "assets/generated/projects/chapterlens.png",
       "verified": true,
       "url_verified": true,
+      "live_verified": true,
       "tech_verified": true,
       "source": "repo-verified"
     },
@@ -379,6 +386,7 @@
         "MongoDB"
       ],
       "repo_url": "https://github.com/CH-JASWANTH-KUMAR/ClubRelay",
+      "live_url": "https://clubrelay.vercel.app",
       "link_label": "REPO",
       "icon_path": "assets/generated/icons/projects/clubrelay.svg",
       "source_screenshot": "assets/source/project-screenshots/Clubrelay.png",
@@ -386,6 +394,7 @@
       "image": "assets/generated/projects/clubrelay.png",
       "verified": true,
       "url_verified": true,
+      "live_verified": true,
       "tech_verified": true,
       "source": "repo-verified"
     },
@@ -400,17 +409,19 @@
         "Ranking",
         "Vercel"
       ],
-      "repo_url": "https://gopocketfit.vercel.app",
-      "link_label": "LIVE DEMO",
+      "repo_url": null,
+      "live_url": "https://gopocketfit.vercel.app",
+      "link_label": "LIVE",
       "icon_path": "assets/generated/icons/projects/pocketfit.svg",
       "source_screenshot": "assets/source/project-screenshots/gopocketfit.png",
       "screenshot_path": "assets/generated/projects/pocketfit-shot.png",
       "image": "assets/generated/projects/pocketfit.png",
       "verified": true,
-      "url_verified": true,
+      "url_verified": false,
+      "live_verified": true,
       "tech_verified": false,
       "source": "needs-confirmation",
-      "audit_note": "Live demo verified. No public GitHub repo URL invented; confirm exact tech stack tags."
+      "audit_note": "Live deployment verified (HTTP 200). No confirmed public GitHub repo URL."
     }
   ],
   "archived_projects": [
@@ -536,17 +547,21 @@
     }
   ],
   "footer": {
-    "closing_statement": "Still curious. Still building. Still shipping thoughtfully.",
-    "attribution": "Designed in Risograph Studio · CH Jaswanth Kumar Chettupalli · Built from content.json",
-    "snake_svg": "assets/generated/contribution-snake.svg",
+    "quote": {
+      "text": "Talent without work is nothing and work without talent is nothing. They have to work together.",
+      "author": "Cristiano Ronaldo",
+      "source_url": "https://www.vogue.pt/sports-issue-english-version-competition-spirit"
+    },
+    "snake_gif": "assets/generated/contribution-snake.gif",
     "panda_gif": "assets/generated/pixel-red-panda.gif",
+    "linkedin_cta": "CONNECT ON LINKEDIN",
     "snake_palette": {
       "color_snake": "#E85D3F",
       "color_dots": [
-        "#211C18",
-        "#4E3328",
-        "#8D4330",
-        "#C8523A",
+        "#1E1A17",
+        "#4E2D24",
+        "#823E2D",
+        "#B64E36",
         "#E85D3F"
       ]
     }

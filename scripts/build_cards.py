@@ -533,21 +533,13 @@ def resolve_project_screenshot(project: dict[str, Any]) -> Path | None:
 
 
 def build_project_html(project: dict[str, Any], tokens: dict[str, str], width: int, height: int) -> str:
-    """Render a compact icon-led Risograph project bento card using vendored Iconoir SVGs.
-
-    Contains strictly:
-      1. Small editorial category number + Persimmon marker + link indicator
-      2. One crisp 40x40 Iconoir outline icon beside the project title
-      3. Concise description (<= 14 words)
-      4. 2-3 Matcha Sage technology/domain labels
-    """
+    """Render a strictly equal-sized icon-led Risograph project card using Iconoir SVGs."""
     icon_rel = project.get("icon_path")
     if icon_rel and (ROOT / icon_rel).is_file():
         icon_markup = (ROOT / icon_rel).read_text(encoding="utf-8")
     else:
         icon_markup = ""
 
-    link_label = html.escape(project.get("link_label", "REPO"))
     tags = "".join(
         f'<span class="tag">{html.escape(t)}</span>'
         for t in project.get("tech", [])[:3]
@@ -558,43 +550,40 @@ def build_project_html(project: dict[str, Any], tokens: dict[str, str], width: i
 {shared_css(tokens)}
 body {{ width: {width}px; height: {height}px; background: var(--obsidian); }}
 .sheet {{
-  width: {width}px; height: {height}px; padding: 18px 20px 17px;
+  width: {width}px; height: {height}px; padding: 17px 20px 15px;
   display: flex; flex-direction: column; justify-content: space-between;
-  background: var(--walnut); border: 1px solid var(--slate);
+  background: var(--walnut); border: 1px solid var(--slate); border-radius: 3px;
 }}
 .card-head {{
   display: flex; justify-content: space-between; align-items: center;
-  padding-bottom: 10px; border-bottom: 1px solid var(--slate);
+  padding-bottom: 9px; border-bottom: 1px solid var(--slate);
   font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
 }}
 .head-meta {{ display: flex; align-items: center; gap: 6px; }}
 .cat-dot {{ width: 5px; height: 5px; background: var(--persimmon); display: inline-block; }}
 .idx {{ color: var(--persimmon); font-weight: 700; }}
 .cat {{ color: var(--stone); }}
-.arrow {{
-  font-family: var(--font-mono); font-size: 8.5px; color: var(--paper); letter-spacing: 0.08em;
-  padding: 2px 6px; border: 1px solid var(--slate); background: var(--obsidian);
-}}
 .title-row {{
-  display: flex; align-items: center; gap: 14px; margin: 14px 0 10px;
+  display: flex; align-items: center; gap: 13px; margin: 12px 0 8px;
 }}
 .icon-slot {{
-  width: 40px; height: 40px; flex-shrink: 0;
+  width: 38px; height: 38px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
 }}
-.icon-slot svg {{ width: 38px; height: 38px; display: block; }}
+.icon-slot svg {{ width: 36px; height: 36px; display: block; }}
 .proj-name {{
-  font-family: var(--font-serif); font-size: 24px; font-weight: 700;
+  font-family: var(--font-serif); font-size: 23px; font-weight: 700;
   color: var(--paper); letter-spacing: -0.01em; line-height: 1.08;
 }}
 .proj-desc {{
-  font-size: 11.8px; line-height: 1.48; color: var(--stone); margin-bottom: 12px;
-  max-width: 96%;
+  font-size: 11.4px; line-height: 1.46; color: var(--stone);
+  height: 34px; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }}
-.tags {{ display: flex; flex-wrap: nowrap; gap: 6px; }}
+.tags {{ display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 10px; }}
 .tag {{
-  font-family: var(--font-mono); font-size: 8.8px; letter-spacing: 0.05em; white-space: nowrap;
-  padding: 3.5px 8px; border: 1px solid var(--slate); background: var(--obsidian); color: var(--sage);
+  font-family: var(--font-mono); font-size: 8.6px; letter-spacing: 0.04em; white-space: nowrap;
+  padding: 3.5px 7.5px; border: 1px solid var(--slate); background: var(--obsidian); color: var(--sage);
 }}
 </style></head>
 <body>
@@ -606,7 +595,6 @@ body {{ width: {width}px; height: {height}px; background: var(--obsidian); }}
           <span class="idx">{html.escape(project["index"])}</span>
           <span class="cat">/ {html.escape(project["category"])}</span>
         </span>
-        <span class="arrow">{link_label} ↗</span>
       </div>
       <div class="title-row">
         <div class="icon-slot">{icon_markup}</div>
@@ -828,17 +816,10 @@ def build_cards(regenerate_snake: bool = False) -> list[Path]:
         (ASSETS_GENERATED / "credentials.png", 960, 320, build_credentials_html(content)),
     ]
 
-    # Compact balanced 2x2 asymmetric Iconoir project bento (53%/47% row 1, 47%/53% row 2)
-    dims = {
-        "agentkavach": (504, 207),
-        "chapterlens": (446, 198),
-        "clubrelay": (446, 198),
-        "pocketfit": (504, 207),
-    }
+    # Strict equal-sized 2x2 grid — all four cards share IDENTICAL dimensions.
     for proj in content["projects"]:
-        pw, ph = dims.get(proj["id"], (474, 198))
         out = ROOT / proj["image"]
-        jobs.append((out, pw, ph, build_project_html(proj, tokens, pw, ph)))
+        jobs.append((out, 472, 190, build_project_html(proj, tokens, 472, 190)))
 
     outputs: list[Path] = []
     with sync_playwright() as p:
@@ -853,10 +834,6 @@ def build_cards(regenerate_snake: bool = False) -> list[Path]:
             page.screenshot(path=str(out_path), type="png", omit_background=False)
             outputs.append(out_path)
         browser.close()
-
-    snake_path = ROOT / content["footer"]["snake_svg"]
-    if regenerate_snake or not snake_path.exists():
-        outputs.append(write_preview_snake_svg(content))
 
     return outputs
 

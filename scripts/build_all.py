@@ -24,11 +24,14 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from PIL import Image, ImageChops
+
 from _theme import ICONS_OUT, PROJECT_SCREENSHOTS_DIR, ROOT, get_tokens, load_content
 from build_cards import build_cards, resolve_project_screenshot
 from build_icons import build_icons
 from generate_panda import generate_panda
 from generate_portrait import generate_portrait
+from generate_snake import generate_snake_gif
 from generate_timeline import generate_timeline_gif, generate_works_index_gif
 from process_logos import process_all_logos
 from process_screenshots import process_all_screenshots
@@ -55,6 +58,8 @@ FORBIDDEN_README_PATTERNS = (
     "AI-VISIBILITY-SCORE",
     "terminal.py",
     "prefers-color-scheme: light",
+    "Designed in Risograph Studio · CH Jaswanth Kumar Chettupalli · Built from content.json",
+    "mailto:",
 )
 
 
@@ -66,27 +71,36 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def project_cell_html(proj: dict[str, Any]) -> str:
+    """Render one strictly equal-sized project card with REPO / LIVE action baseline."""
+    primary_href = proj.get("repo_url") or proj.get("live_url") or "#"
+    actions: list[str] = []
+    if proj.get("repo_url"):
+        actions.append(f'<a href="{proj["repo_url"]}"><code>REPO &#8599;</code></a>')
+    if proj.get("live_url"):
+        actions.append(f'<a href="{proj["live_url"]}"><code>LIVE &#8599;</code></a>')
+    action_row = " &nbsp;&middot;&nbsp; ".join(actions)
+    return (
+        f'<td width="50%" valign="top">\n'
+        f'      <a href="{primary_href}">\n'
+        f'        <img src="./{proj["image"]}" alt="{proj["index"]} {proj["name"]} — {proj["category"]}: {proj["description"]}" width="100%">\n'
+        f'      </a>\n'
+        f'      <div align="right"><sub>{action_row}</sub></div>\n'
+        f'    </td>'
+    )
+
+
 def render_readme(content: dict[str, Any]) -> Path:
-    """Generate a semantic, GitHub-compatible 5-section README from content.json."""
+    """Generate the final dark-mode Risograph Studio README strictly from content.json."""
     profile = content["profile"]
-    links = profile["links"]
+    linkedin_url = profile["links"]["linkedin"]["url"]
     projects = content["projects"]
     proj_sec = content.get("projects_section", {})
     proj_eyebrow = proj_sec.get("eyebrow", "SELECTED WORKS / 04")
     proj_intro = proj_sec.get("intro", "A selection of products, experiments and systems I've worked on.")
     footer = content["footer"]
-
-    link_parts: list[str] = []
-    for key in ("linkedin", "github", "email", "portfolio", "resume"):
-        item = links.get(key)
-        if item and item.get("url"):
-            icon_rel = f"./assets/generated/icons/social/{key}.svg"
-            link_parts.append(
-                f'<a href="{item["url"]}">'
-                f'<img src="{icon_rel}" alt="" width="18" height="18" align="absmiddle">&nbsp;'
-                f'<strong>{item["label"]}</strong></a>'
-            )
-    links_html = " &nbsp;&nbsp;&middot;&nbsp;&nbsp; ".join(link_parts)
+    quote = footer["quote"]
+    linkedin_cta = footer.get("linkedin_cta", "CONNECT ON LINKEDIN")
 
     p1, p2, p3, p4 = projects[0], projects[1], projects[2], projects[3]
 
@@ -97,49 +111,29 @@ def render_readme(content: dict[str, Any]) -> Path:
 <!-- SECTION 01 — EDITORIAL PORTRAIT HERO -->
 <img src="./assets/generated/hero.png" alt="{profile['masthead_name']} — {profile['designation']}, {profile['institution']}" width="100%">
 
-<p>
-  {links_html}
-</p>
+<br>
 
-<!-- SECTION 02 — EXPERIENCE TIMELINE & COMMUNITIES -->
-<img src="./assets/generated/experience-timeline.gif" alt="Animated experience timeline: Xentro, Webbheads, Out D Box Agency, FORGE Network leadership, and communities" width="100%">
+<!-- SECTION 02 — EXPERIENCE, CURRENT ROLE & COMMUNITIES -->
+<img src="./assets/generated/experience-timeline.gif" alt="Experience: Co-Founder at Flashin Studio (100K+ raised); formerly Xentro, Webbheads, Out D Box Agency; FORGE Network leadership and communities" width="100%">
 
 </div>
 
 <br>
 
-<!-- SECTION 03 — SELECTED WORKS (COMPACT ASYMMETRIC 2x2 BENTO) -->
+<!-- SECTION 03 — SELECTED WORKS (EQUAL-SIZED 2x2 GRID) -->
 <p align="left">
   <img src="./assets/generated/works-index.gif" alt="" width="14" height="14" align="absmiddle">&nbsp;
   <strong>{proj_eyebrow}</strong> &nbsp;&mdash;&nbsp; <sub>{proj_intro}</sub>
 </p>
 
-<table width="100%" cellspacing="6" cellpadding="0" border="0">
+<table width="100%" cellspacing="8" cellpadding="0" border="0">
   <tr>
-    <td width="52%" valign="top">
-      <a href="{p1['repo_url']}">
-        <img src="./{p1['image']}" alt="{p1['index']} {p1['name']} — {p1['category']}: {p1['description']}" width="100%">
-      </a>
-    </td>
-    <td width="48%" valign="top">
-      <a href="{p2['repo_url']}">
-        <img src="./{p2['image']}" alt="{p2['index']} {p2['name']} — {p2['category']}: {p2['description']}" width="100%">
-      </a>
-    </td>
+    {project_cell_html(p1)}
+    {project_cell_html(p2)}
   </tr>
-</table>
-<table width="100%" cellspacing="6" cellpadding="0" border="0">
   <tr>
-    <td width="48%" valign="top">
-      <a href="{p3['repo_url']}">
-        <img src="./{p3['image']}" alt="{p3['index']} {p3['name']} — {p3['category']}: {p3['description']}" width="100%">
-      </a>
-    </td>
-    <td width="52%" valign="top">
-      <a href="{p4['repo_url']}">
-        <img src="./{p4['image']}" alt="{p4['index']} {p4['name']} — {p4['category']}: {p4['description']}" width="100%">
-      </a>
-    </td>
+    {project_cell_html(p3)}
+    {project_cell_html(p4)}
   </tr>
 </table>
 
@@ -150,18 +144,21 @@ def render_readme(content: dict[str, Any]) -> Path:
 
 <br>
 
-<!-- SECTION 05 — LIVING FOOTER -->
-<img src="./{footer['snake_svg']}" alt="GitHub contribution snake in Risograph Studio palette" width="100%">
+<!-- SECTION 05 — ANIMATED GITHUB CONTRIBUTION SNAKE -->
+<img src="./{footer['snake_gif']}" alt="Animated GitHub contribution snake for @CH-JASWANTH-KUMAR in Risograph Studio palette" width="100%">
 
 <p>
-  <img src="./{footer['panda_gif']}" alt="Original animated pixel-art red panda" width="128">
+  <img src="./{footer['panda_gif']}" alt="Original animated pixel-art red panda" width="112">
 </p>
+
+<blockquote>
+  <p><em>&ldquo;{quote['text']}&rdquo;</em></p>
+  <sub>&mdash; <a href="{quote['source_url']}">{quote['author']}</a></sub>
+</blockquote>
 
 <p>
-  <em>{footer['closing_statement']}</em>
+  <a href="{linkedin_url}"><img src="./assets/generated/icons/social/linkedin.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;<strong>{linkedin_cta}</strong></a>
 </p>
-
-<sub>{footer['attribution']}</sub>
 
 </div>
 """
@@ -199,18 +196,25 @@ def validate(content: dict[str, Any], readme_path: Path) -> None:
         if not target.exists():
             errors.append(f"Broken README image reference: {ref}")
 
-    # 4. Verify all four project links exist in README.md
+    # 4. Verify all project repo/live URLs present in README.md + identical PNG dimensions
+    card_dims: set[tuple[int, int]] = set()
     for proj in content["projects"]:
-        url = proj.get("repo_url", "")
-        if not url or url not in text:
-            errors.append(f"Project link missing from README.md: {proj['name']} -> {url}")
+        for key in ("repo_url", "live_url"):
+            url = proj.get(key)
+            if url and url not in text:
+                errors.append(f"Project {key} missing from README.md: {proj['name']} -> {url}")
+        with Image.open(ROOT / proj["image"]) as cim:
+            card_dims.add(cim.size)
+    if len(card_dims) != 1:
+        errors.append(f"Project cards do not have identical dimensions: {card_dims}")
 
-    # 5. Confirm no Google Fonts imports or JS in SVG outputs
-    snake_svg = ROOT / content["footer"]["snake_svg"]
-    if snake_svg.exists():
-        svg_text = snake_svg.read_text(encoding="utf-8")
-        if "fonts.googleapis.com" in svg_text or "<script" in svg_text.lower():
-            errors.append("SVG contains external font import or JavaScript")
+    # 5. Confirm single LinkedIn link at the very end, no middle social links
+    linkedin_url = content["profile"]["links"]["linkedin"]["url"]
+    linkedin_count = text.count(linkedin_url)
+    if linkedin_count != 1:
+        errors.append(f"Expected LinkedIn link exactly once in README.md, found {linkedin_count}")
+    if "https://github.com/CH-JASWANTH-KUMAR\"" in text:
+        errors.append("Standalone GitHub profile link found in README.md")
 
     # 6. Confirm dark-mode-only contribution workflow
     wf_path = ROOT / ".github" / "workflows" / "contributions.yml"
@@ -219,11 +223,32 @@ def validate(content: dict[str, Any], readme_path: Path) -> None:
         if "palette=github-light" in wf_text or "prefers-color-scheme: light" in wf_text:
             errors.append("Workflow contains forbidden light-mode palette configuration")
 
-    # 7. Confirm project screenshots directory exists
+    # 7. Confirm contribution snake is a valid multi-frame looping animated GIF that visibly moves
+    snake_path = ROOT / content["footer"]["snake_gif"]
+    snake_frames = 0
+    if not snake_path.is_file():
+        errors.append(f"Missing contribution snake GIF: {snake_path.relative_to(ROOT)}")
+    else:
+        with Image.open(snake_path) as sim:
+            if sim.format != "GIF":
+                errors.append(f"Contribution snake is not a valid GIF (got {sim.format})")
+            snake_frames = getattr(sim, "n_frames", 1)
+            if snake_frames <= 1:
+                errors.append(f"Contribution snake GIF is static (n_frames={snake_frames})")
+            if sim.info.get("loop") != 0:
+                errors.append(f"Contribution snake GIF does not loop infinitely (loop={sim.info.get('loop')})")
+            sim.seek(0)
+            f0 = sim.convert("RGB")
+            sim.seek(min(snake_frames - 1, snake_frames // 2))
+            f_mid = sim.convert("RGB")
+            if ImageChops.difference(f0, f_mid).getbbox() is None:
+                errors.append("Contribution snake GIF frames do not visibly change")
+
+    # 8. Confirm project screenshots directory exists
     if not PROJECT_SCREENSHOTS_DIR.is_dir():
         errors.append("Missing directory: assets/source/project-screenshots/")
 
-    # 8. Validate generated Iconoir SVGs (explicit Risograph hex colors, zero currentColor, zero Ochre Gold)
+    # 9. Validate generated Iconoir SVGs (explicit Risograph hex colors, zero currentColor, zero Ochre Gold)
     tokens = get_tokens(content)
     allowed_hex = {v.upper() for v in tokens.values()}
     gold_hex = tokens["ochre_gold"].upper()
@@ -252,49 +277,54 @@ def validate(content: dict[str, Any], readme_path: Path) -> None:
     print("Validation passed:")
     print(f"  - Preserved source assets intact: {len(EXPECTED_SOURCE_HASHES)}/{len(EXPECTED_SOURCE_HASHES)}")
     print(f"  - Generated Iconoir SVGs validated: {len(icon_svgs)} (explicit palette, 0 currentColor, 0 Ochre Gold)")
+    print(f"  - Project cards identical dimensions: {next(iter(card_dims))}")
+    print(f"  - Contribution snake GIF: {snake_frames} frames, looping, motion verified")
     print(f"  - README image references verified: {len(img_refs)}")
-    print(f"  - Project links verified: {len(content['projects'])}/4")
+    print(f"  - LinkedIn standalone link count: {linkedin_count} (end of README)")
     print(f"  - Project screenshots preserved & detected: {detected_shots}/{len(content['projects'])}")
-    print("  - Theme mode: dark-only (zero light-mode switches)")
-    print("  - Zero retired terminal references")
+    print("  - Old branding line removed, email hidden, dark-only")
 
 
 def main() -> None:
     content = load_content()
-    print("[1/8] Building unified Risograph Iconoir SVG library ...")
+    print("[1/9] Building unified Risograph Iconoir SVG library ...")
     icons = build_icons()
     print(f"      -> {len(icons)} SVGs under assets/generated/icons/")
 
-    print("[2/8] Normalizing company logos (Warm Paper monochrome) ...")
+    print("[2/9] Normalizing company logos (Warm Paper monochrome) ...")
     logos = process_all_logos()
     for name, path in logos.items():
         print(f"      -> {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)")
 
-    print("[3/8] Preserving 16:9 project screenshot derivatives ...")
+    print("[3/9] Preserving 16:9 project screenshot derivatives ...")
     shots = process_all_screenshots()
     for name, path in shots.items():
         print(f"      -> {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)")
 
-    print("[4/8] Generating Risograph portrait derivative ...")
+    print("[4/9] Generating Risograph portrait derivative ...")
     portrait = generate_portrait()
     print(f"      -> {portrait.relative_to(ROOT)} ({portrait.stat().st_size // 1024} KB)")
 
-    print("[5/8] Generating animated Experience Timeline GIF & index mark ...")
+    print("[5/9] Generating refined Experience GIF & index mark ...")
     tl = generate_timeline_gif()
     wi = generate_works_index_gif()
     print(f"      -> {tl.relative_to(ROOT)} ({tl.stat().st_size // 1024} KB)")
     print(f"      -> {wi.relative_to(ROOT)} ({wi.stat().st_size // 1024} KB)")
 
-    print("[6/8] Generating original pixel-art red panda GIF ...")
+    print("[6/9] Generating real animated GitHub Contribution Snake GIF ...")
+    snake, snake_n = generate_snake_gif(do_fetch=False)
+    print(f"      -> {snake.relative_to(ROOT)} ({snake_n} frames, {snake.stat().st_size // 1024} KB)")
+
+    print("[7/9] Generating original pixel-art red panda GIF ...")
     panda = generate_panda()
     print(f"      -> {panda.relative_to(ROOT)} ({panda.stat().st_size // 1024} KB)")
 
-    print("[7/8] Rendering editorial cards & preview snake SVG ...")
-    cards = build_cards(regenerate_snake=True)
+    print("[8/9] Rendering editorial cards (equal-sized 2x2 project grid) ...")
+    cards = build_cards(regenerate_snake=False)
     for card in cards:
         print(f"      -> {card.relative_to(ROOT)} ({card.stat().st_size // 1024} KB)")
 
-    print("[8/8] Building semantic README.md & validating ...")
+    print("[9/9] Building semantic README.md & validating ...")
     readme_path = render_readme(content)
     print(f"      -> {readme_path.relative_to(ROOT)}")
     validate(content, readme_path)
