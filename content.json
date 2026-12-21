@@ -1,0 +1,554 @@
+{
+  "$schema": "./content.schema.json",
+  "_meta": {
+    "schema_version": "3.0.0",
+    "design_system": "Risograph Studio",
+    "theme_mode": "dark-only",
+    "date_format": "MMM YYYY – MMM YYYY (or Present)",
+    "source_of_truth": true,
+    "build_command": "python3 scripts/build_all.py",
+    "verification_sources": [
+      "user-confirmed",
+      "linkedin-listed",
+      "repo-verified",
+      "needs-confirmation"
+    ],
+    "notes": [
+      "All profile copy, links, experience entries, communities, projects, education, recognition, and engineering focus areas live here.",
+      "Do not display internal verification notes, null values, or em-dash placeholders in generated README graphics.",
+      "Original source assets inside assets/source/ are never modified."
+    ]
+  },
+  "design_tokens": {
+    "warm_obsidian": "#141210",
+    "charcoal_walnut": "#1E1A17",
+    "warm_slate": "#352E28",
+    "warm_paper": "#F4EFE6",
+    "muted_stone": "#A39A8E",
+    "persimmon": "#E85D3F",
+    "matcha_sage": "#7FB685",
+    "ochre_gold": "#E5B869"
+  },
+  "icons": {
+    "library": "Iconoir Regular Outline (MIT)",
+    "vendor_dir": "assets/source/icons/vendor",
+    "projects": {
+      "agentkavach": {
+        "source": "shield-check.svg",
+        "primary_role": "primary",
+        "accent_role": "accent",
+        "accent_shapes": [0]
+      },
+      "chapterlens": {
+        "source": "open-book.svg",
+        "primary_role": "primary",
+        "accent_role": "accent",
+        "accent_shapes": [2, 3]
+      },
+      "clubrelay": {
+        "source": "network.svg",
+        "primary_role": "primary",
+        "accent_role": "functional",
+        "accent_shapes": [3, 4]
+      },
+      "pocketfit": {
+        "source": "cutlery.svg",
+        "primary_role": "primary",
+        "accent_role": "accent",
+        "accent_shapes": [2]
+      }
+    },
+    "experience": {
+      "company": {
+        "source": "building.svg",
+        "primary_role": "primary"
+      },
+      "community": {
+        "source": "community.svg",
+        "primary_role": "functional"
+      }
+    },
+    "social": {
+      "linkedin": {
+        "source": "linkedin.svg",
+        "primary_role": "primary"
+      },
+      "github": {
+        "source": "github.svg",
+        "primary_role": "primary"
+      },
+      "email": {
+        "source": "mail.svg",
+        "primary_role": "primary"
+      },
+      "portfolio": {
+        "source": "globe.svg",
+        "primary_role": "primary"
+      },
+      "resume": {
+        "source": "page.svg",
+        "primary_role": "primary"
+      }
+    }
+  },
+  "profile": {
+    "full_name": "CH Jaswanth Kumar Chettupalli",
+    "masthead_name": "JASWANTH",
+    "edition_label": "PORTFOLIO EDITION · NO. 01",
+    "designation": "Software Developer · Full-Stack & Agentic AI",
+    "institution": "GITAM Deemed University",
+    "department": "B.Tech CSE · Jun 2024 – Jun 2028",
+    "focus_pillars": [
+      "Full-Stack",
+      "Agentic AI",
+      "AWS"
+    ],
+    "intro": "Third-year CSE student building full-stack products, AI-powered applications, and agentic workflows — turning ideas into reliable software across frontend, backend, and cloud.",
+    "motto": "You don't need everything figured out to build something that matters.",
+    "location": null,
+    "graduation_year": 2028,
+    "availability": {
+      "verified": false,
+      "show": false,
+      "label": null,
+      "source": "needs-confirmation"
+    },
+    "portrait": {
+      "source_photo": "assets/source/jaswanth-photo.jpg",
+      "source_ascii": "assets/source/jaswanth-portrait.txt",
+      "derivative_output": "assets/generated/portrait-riso.png",
+      "note": "Original source files are never modified or overwritten."
+    },
+    "links": {
+      "linkedin": {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/jaswanth-kumar-chettupalli-7b0809333/",
+        "handle": "jaswanth-kumar-chettupalli",
+        "verified": true,
+        "source": "user-confirmed"
+      },
+      "github": {
+        "label": "GitHub",
+        "url": "https://github.com/CH-JASWANTH-KUMAR",
+        "handle": "@CH-JASWANTH-KUMAR",
+        "verified": true,
+        "source": "repo-verified"
+      },
+      "email": {
+        "label": "Email",
+        "url": null,
+        "configured_address": "jaswanthchettupalli@gmail.com",
+        "verified": false,
+        "approved_public": false,
+        "source": "needs-confirmation",
+        "note": "Held private until explicitly approved for public display."
+      },
+      "portfolio": {
+        "label": "Portfolio",
+        "url": null,
+        "verified": false,
+        "source": "needs-confirmation",
+        "note": "Public repo ch-jaswanth-portfolio exists — supply live deployment URL if desired."
+      },
+      "resume": {
+        "label": "Resume",
+        "url": null,
+        "verified": false,
+        "source": "needs-confirmation"
+      }
+    }
+  },
+  "education": {
+    "institution": "GITAM Deemed University",
+    "degree": "Bachelor of Technology, Computer Science and Engineering",
+    "period": "Jun 2024 – Jun 2028",
+    "year_standing": "Third-year",
+    "source": "linkedin-listed"
+  },
+  "experience": [
+    {
+      "id": "xentro",
+      "index": "01",
+      "organization": "Xentro",
+      "role": "Frontend Developer",
+      "period": "Aug 2025 – Mar 2026",
+      "summary": "Modular frontend architecture, reusable typed UI systems, and role-based workflows.",
+      "source_logo": "assets/source/logos/intern-company-logos/xentro.jpeg",
+      "logo_path": "assets/generated/logos/xentro.png",
+      "logo_status": "ready",
+      "show_in_timeline": true,
+      "source": "user-confirmed",
+      "linkedin_role_history": [
+        {
+          "role": "Frontend Developer",
+          "period": "Aug 2025 – Mar 2026"
+        },
+        {
+          "role": "Frontend Head",
+          "period": "Mar 2026 – May 2026"
+        }
+      ],
+      "audit_note": "Discrepancy flagged: user confirmed overall end date Mar 2026; LinkedIn lists a second role 'Frontend Head' (Mar 2026 – May 2026). Preserving confirmed Mar 2026 publicly until clarified."
+    },
+    {
+      "id": "webbheads",
+      "index": "02",
+      "organization": "Webbheads",
+      "role": "Software Developer",
+      "period": "Sep 2025 – Sep 2026",
+      "summary": "Web development including the official company website built with Framer.",
+      "source_logo": "assets/source/logos/intern-company-logos/webbheads.jpeg",
+      "logo_path": "assets/generated/logos/webbheads.png",
+      "logo_status": "ready",
+      "show_in_timeline": true,
+      "source": "user-confirmed",
+      "audit_note": "Discrepancy flagged: user confirmed start date Sep 2025; LinkedIn displays Oct 2025. Preserving Sep 2025 publicly."
+    },
+    {
+      "id": "outdbox",
+      "index": "03",
+      "organization": "Out D Box Agency",
+      "role": "Website Developer Intern",
+      "period": "Nov 2025 – Dec 2025",
+      "summary": "Designed and built the responsive official agency website in Framer; earned Certificate of Appreciation.",
+      "source_logo": "assets/source/logos/intern-company-logos/outdbox.jpeg",
+      "logo_path": "assets/generated/logos/outdbox.png",
+      "logo_status": "ready",
+      "show_in_timeline": true,
+      "source": "linkedin-listed",
+      "recognition_note": "Certificate of Appreciation for contribution."
+    },
+    {
+      "id": "flashin",
+      "index": "04",
+      "organization": "Flashin Studio",
+      "role": null,
+      "period": "May 2026 – Present",
+      "summary": null,
+      "source_logo": "assets/source/logos/intern-company-logos/flashin.jpeg",
+      "logo_path": "assets/generated/logos/flashin.png",
+      "logo_status": "ready",
+      "show_in_timeline": false,
+      "source": "needs-confirmation",
+      "audit_note": "Confirmed dates (May 2026 – Present), but role title is missing. Hidden from public timeline until role is confirmed."
+    }
+  ],
+  "additional_experience": [
+    {
+      "id": "forge-network",
+      "organization": "FORGE Network",
+      "role": "Technical Lead",
+      "period": "Feb 2026 – Present",
+      "summary": "Core Team Member, Tech & Web, FORGE Vizag — scalable web systems and official website.",
+      "logo_path": null,
+      "logo_status": "none",
+      "show_in_highlight_row": true,
+      "source": "linkedin-listed"
+    },
+    {
+      "id": "toji-labs",
+      "organization": "Toji Labs",
+      "role": "Co-founder & Software Engineer",
+      "period": null,
+      "summary": "Student-led engineering agency delivering web platforms and product systems.",
+      "logo_path": null,
+      "logo_status": "awaiting_source",
+      "show_in_highlight_row": false,
+      "source": "needs-confirmation",
+      "audit_note": "Dates missing — retained in config, hidden from dated timeline until confirmed."
+    },
+    {
+      "id": "aws-student-internship",
+      "organization": "AWS Student Internship",
+      "role": null,
+      "period": null,
+      "summary": "Separate from AWS Student Builder Group GITAM and AWS Cloud Club.",
+      "logo_path": null,
+      "logo_status": "awaiting_source",
+      "show_in_highlight_row": false,
+      "source": "needs-confirmation",
+      "audit_note": "Confirm exact title, program, and dates."
+    }
+  ],
+  "communities": [
+    {
+      "id": "github-community-gitam",
+      "name": "GitHub Community GITAM",
+      "role": "Web Dev → Agentic Dev",
+      "period": "Sep 2025 – Present",
+      "progression": [
+        {
+          "role": "Member – Web Development",
+          "period": "Sep 2025 – Sep 2026"
+        },
+        {
+          "role": "Member – Agentic Development",
+          "period": "Sep 2026 – Present",
+          "focus": "AI agents, AI-assisted IDEs, MCP, agent harnesses, and workshops"
+        }
+      ],
+      "show_in_strip": true,
+      "source": "linkedin-listed"
+    },
+    {
+      "id": "gdg-gitam",
+      "name": "GDG on Campus GITAM",
+      "role": "Core Team Member",
+      "period": "Nov 2025 – Present",
+      "focus": "Events, workshops, hackathons, outreach, and developer community building",
+      "show_in_strip": true,
+      "source": "linkedin-listed"
+    },
+    {
+      "id": "aws-sbg-gitam",
+      "name": "AWS Student Builder Group GITAM",
+      "role": "Technical Team Member",
+      "period": "Nov 2025 – Present",
+      "focus": "Cloud technologies, AWS fundamentals (EC2, S3, IAM), and cloud architecture",
+      "show_in_strip": true,
+      "source": "linkedin-listed"
+    },
+    {
+      "id": "aws-cloud-club",
+      "name": "AWS Cloud Club",
+      "role": "Core Team Member",
+      "period": null,
+      "show_in_strip": false,
+      "source": "needs-confirmation",
+      "audit_note": "Retained separately from AWS Student Builder Group GITAM; confirm dates before displaying."
+    }
+  ],
+  "projects_section": {
+    "eyebrow": "SELECTED WORKS / 04",
+    "intro": "A selection of products, experiments and systems I've worked on."
+  },
+  "projects": [
+    {
+      "id": "agentkavach",
+      "index": "01",
+      "name": "AgentKavach",
+      "category": "AI Guardrails",
+      "description": "Locally detects and redacts sensitive browser information before sanitized context reaches cloud AI models.",
+      "tech": [
+        "TypeScript",
+        "WXT",
+        "Node.js"
+      ],
+      "repo_url": "https://github.com/CH-JASWANTH-KUMAR/privacy_ai",
+      "link_label": "REPO",
+      "icon_path": "assets/generated/icons/projects/agentkavach.svg",
+      "source_screenshot": "assets/source/project-screenshots/AgentKavach.png",
+      "screenshot_path": "assets/generated/projects/agentkavach-shot.png",
+      "image": "assets/generated/projects/agentkavach.png",
+      "verified": true,
+      "url_verified": true,
+      "tech_verified": true,
+      "source": "repo-verified"
+    },
+    {
+      "id": "chapterlens",
+      "index": "02",
+      "name": "ChapterLens",
+      "category": "Document AI",
+      "description": "Privacy-first readability studio for Flesch scoring and guided research reading.",
+      "tech": [
+        "Next.js",
+        "TypeScript",
+        "Client-Side Processing"
+      ],
+      "repo_url": "https://github.com/CH-JASWANTH-KUMAR/chapterlens",
+      "link_label": "REPO",
+      "icon_path": "assets/generated/icons/projects/chapterlens.svg",
+      "source_screenshot": "assets/source/project-screenshots/chapterlens.png",
+      "screenshot_path": "assets/generated/projects/chapterlens-shot.png",
+      "image": "assets/generated/projects/chapterlens.png",
+      "verified": true,
+      "url_verified": true,
+      "tech_verified": true,
+      "source": "repo-verified"
+    },
+    {
+      "id": "clubrelay",
+      "index": "03",
+      "name": "ClubRelay",
+      "category": "Campus OS",
+      "description": "Multi-tenant SaaS preserving club knowledge, approvals and annual leadership handovers.",
+      "tech": [
+        "React",
+        "Node.js",
+        "MongoDB"
+      ],
+      "repo_url": "https://github.com/CH-JASWANTH-KUMAR/ClubRelay",
+      "link_label": "REPO",
+      "icon_path": "assets/generated/icons/projects/clubrelay.svg",
+      "source_screenshot": "assets/source/project-screenshots/Clubrelay.png",
+      "screenshot_path": "assets/generated/projects/clubrelay-shot.png",
+      "image": "assets/generated/projects/clubrelay.png",
+      "verified": true,
+      "url_verified": true,
+      "tech_verified": true,
+      "source": "repo-verified"
+    },
+    {
+      "id": "pocketfit",
+      "index": "04",
+      "name": "PocketFit",
+      "category": "Group Dining",
+      "description": "Group dining planner that ranks restaurants around everyone's private budget limits.",
+      "tech": [
+        "Privacy-First",
+        "Ranking",
+        "Vercel"
+      ],
+      "repo_url": "https://gopocketfit.vercel.app",
+      "link_label": "LIVE DEMO",
+      "icon_path": "assets/generated/icons/projects/pocketfit.svg",
+      "source_screenshot": "assets/source/project-screenshots/gopocketfit.png",
+      "screenshot_path": "assets/generated/projects/pocketfit-shot.png",
+      "image": "assets/generated/projects/pocketfit.png",
+      "verified": true,
+      "url_verified": true,
+      "tech_verified": false,
+      "source": "needs-confirmation",
+      "audit_note": "Live demo verified. No public GitHub repo URL invented; confirm exact tech stack tags."
+    }
+  ],
+  "archived_projects": [
+    {
+      "id": "merchantos",
+      "name": "MerchantOS",
+      "category": "Commerce Platform",
+      "description": "Autonomous revenue decision and discount-optimization engine backed by 107 automated tests.",
+      "tech": [
+        "Next.js 16",
+        "Express 5",
+        "Python ML"
+      ],
+      "repo_url": "https://github.com/CH-JASWANTH-KUMAR/MerchantOS",
+      "url_verified": true
+    },
+    {
+      "id": "memra",
+      "name": "Memra",
+      "category": "Intelligent Memory",
+      "description": "Privacy-first conversation-to-memory-book app with on-device parsing and zero server storage.",
+      "tech": [
+        "Groq Llama 3.3",
+        "Client PDF",
+        "Zero-Storage"
+      ],
+      "repo_url": "https://github.com/CH-JASWANTH-KUMAR/memra",
+      "url_verified": true
+    },
+    {
+      "id": "researchlens",
+      "name": "ResearchLens",
+      "category": "Research Engine",
+      "description": "Structured research engine for exploring, organizing, and synthesizing technical knowledge.",
+      "tech": [
+        "Research Engine",
+        "Synthesis",
+        "Analysis"
+      ],
+      "repo_url": "https://github.com/CH-JASWANTH-KUMAR/ResearchLens",
+      "url_verified": false
+    }
+  ],
+  "recognition": [
+    {
+      "id": "jpmc-cfg-2026",
+      "title": "JPMorgan Chase Code for Good 2026",
+      "detail": "Selected GITAM University Representative · Hyderabad",
+      "date": "2026",
+      "verified": true,
+      "source": "repo-verified"
+    },
+    {
+      "id": "ideasprint-3",
+      "title": "IdeaSprint 3.0",
+      "detail": "Winner · AI & Full-Stack Track",
+      "date": null,
+      "verified": true,
+      "source": "needs-confirmation",
+      "audit_note": "Confirm event year/date."
+    },
+    {
+      "id": "agentblazer-champion",
+      "title": "AgentBlazer Champion",
+      "detail": "Listed on LinkedIn headline",
+      "date": null,
+      "verified": true,
+      "source": "linkedin-listed",
+      "audit_note": "Confirm issuing organization and date/tier."
+    },
+    {
+      "id": "aws-student-builders",
+      "title": "AWS Student Builders",
+      "detail": "Recognition · IIT Jodhpur cohort",
+      "date": null,
+      "verified": true,
+      "source": "needs-confirmation",
+      "audit_note": "Distinct from AWS Student Internship and AWS Cloud Club. Confirm exact recognition title and date."
+    }
+  ],
+  "engineering_focus": [
+    {
+      "domain": "Full-Stack Engineering",
+      "code": "FS",
+      "skills": [
+        "TypeScript",
+        "JavaScript",
+        "React",
+        "Next.js",
+        "Node.js"
+      ]
+    },
+    {
+      "domain": "AI & Agentic Systems",
+      "code": "AI",
+      "skills": [
+        "Python",
+        "LLM Integrations",
+        "RAG",
+        "AI Agents",
+        "MCP"
+      ]
+    },
+    {
+      "domain": "Backend & Data",
+      "code": "BE",
+      "skills": [
+        "FastAPI",
+        "PostgreSQL",
+        "MongoDB",
+        "REST APIs"
+      ]
+    },
+    {
+      "domain": "Cloud & Infrastructure",
+      "code": "CI",
+      "skills": [
+        "AWS",
+        "Docker",
+        "Linux",
+        "CI/CD"
+      ]
+    }
+  ],
+  "footer": {
+    "closing_statement": "Still curious. Still building. Still shipping thoughtfully.",
+    "attribution": "Designed in Risograph Studio · CH Jaswanth Kumar Chettupalli · Built from content.json",
+    "snake_svg": "assets/generated/contribution-snake.svg",
+    "panda_gif": "assets/generated/pixel-red-panda.gif",
+    "snake_palette": {
+      "color_snake": "#E85D3F",
+      "color_dots": [
+        "#211C18",
+        "#4E3328",
+        "#8D4330",
+        "#C8523A",
+        "#E85D3F"
+      ]
+    }
+  }
+}

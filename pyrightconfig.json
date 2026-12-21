@@ -1,4 +1,9 @@
 {
-  "venvPath": ".",
-  "venv": ".venv"
+  "include": ["scripts"],
+  "extraPaths": [
+    "scripts",
+    "/home/chjaswanthkumar/.local/lib/python3.15/site-packages"
+  ],
+  "pythonVersion": "3.15",
+  "typeCheckingMode": "basic"
 }

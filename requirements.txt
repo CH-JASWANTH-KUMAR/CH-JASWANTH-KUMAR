@@ -1,3 +1,4 @@
-# Dependencies for generating the terminal GIF animation (scripts/terminal.py)
-github-readme-terminal==0.0.3
+# Dependencies for the Risograph Studio profile build pipeline
+# Run: python3 scripts/build_all.py
 pillow>=10.4.0
+playwright>=1.45.0
