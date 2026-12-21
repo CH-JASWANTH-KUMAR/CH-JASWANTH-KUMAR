@@ -144,12 +144,12 @@ def build_experience_html(content: dict[str, Any], stage: int) -> str:
     --font-mono: "JetBrains Mono", "Liberation Mono", monospace;
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{
-    width: 960px; height: 312px; overflow: hidden;
+    html, body {{
+    width: 960px; height: 282px; overflow: hidden;
     background: var(--obsidian); color: var(--paper); font-family: var(--font-sans);
   }}
   .sheet {{
-    position: relative; width: 960px; height: 312px; padding: 17px 28px 14px;
+    position: relative; width: 960px; height: 282px; padding: 17px 28px 14px;
     background: var(--obsidian); border: 1px solid var(--slate);
     display: flex; flex-direction: column;
   }}
@@ -297,7 +297,7 @@ def generate_timeline_gif() -> Path:
         browser = p.chromium.launch()
         context = browser.new_context(device_scale_factor=1)
         page = context.new_page()
-        page.set_viewport_size({"width": 960, "height": 312})
+        page.set_viewport_size({"width": 960, "height": 282})
         for stage, ms in stages:
             doc = build_experience_html(content, stage)
             page.set_content(doc, wait_until="load")

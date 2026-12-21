@@ -237,17 +237,6 @@
   ],
   "additional_experience": [
     {
-      "id": "forge-network",
-      "organization": "FORGE Network",
-      "role": "Technical Lead",
-      "period": "Feb 2026 – Present",
-      "summary": "Core Team Member, Tech & Web, FORGE Vizag — scalable web systems and official website.",
-      "logo_path": null,
-      "logo_status": "none",
-      "show_in_highlight_row": true,
-      "source": "linkedin-listed"
-    },
-    {
       "id": "toji-labs",
       "organization": "Toji Labs",
       "role": "Co-founder & Software Engineer",
@@ -257,7 +246,7 @@
       "logo_status": "awaiting_source",
       "show_in_highlight_row": false,
       "source": "needs-confirmation",
-      "audit_note": "Dates missing — retained in config, hidden from dated timeline until confirmed."
+      "audit_note": "Dates missing, retained in config, hidden from dated timeline until confirmed."
     },
     {
       "id": "aws-student-internship",
@@ -564,6 +553,16 @@
       "url": "https://komarev.com/ghpvc/?username=CH-JASWANTH-KUMAR&label=PROFILE+VIEWS&color=E85D3F&style=flat-square&abbreviated=false"
     },
     "panda_gif": "assets/generated/pixel-red-panda.gif",
-    "linkedin_cta": "CONNECT ON LINKEDIN"
+    "pet_garden": {
+      "title": "THE LITTLE GARDEN",
+      "subtitle": "A QUIET PLACE TO PAUSE",
+      "cta": "PLAY WITH THE KITTENS ↗",
+      "app_dir": "pet-garden",
+      "live_url": null,
+      "preview_image": "assets/generated/pet-garden-preview.png",
+      "note": "Set live_url once deployed (e.g. GitHub Pages or Vercel). Defaults to ./pet-garden/."
+    },
+    "closing_line": "CURIOUS BY NATURE. BUILT WITH PURPOSE.",
+    "linkedin_cta": "LET'S CONNECT"
   }
 }

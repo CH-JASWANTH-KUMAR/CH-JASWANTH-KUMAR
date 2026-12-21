@@ -8,7 +8,7 @@
 <br>
 
 <!-- SECTION 02: EXPERIENCE, CURRENT ROLE & COMMUNITIES -->
-<img src="./assets/generated/experience-timeline.gif" alt="Experience: Co-Founder at Flashin Studio (100K+ raised); formerly Xentro, Webbheads, Out D Box Agency; FORGE Network leadership and communities" width="100%">
+<img src="./assets/generated/experience-timeline.gif" alt="Experience: Co-Founder at Flashin Studio (100K+ raised); formerly Xentro, Webbheads, Out D Box Agency; and communities" width="100%">
 
 </div>
 
@@ -68,12 +68,31 @@
   <img src="./assets/generated/ronaldo-quote.png" alt="Talent without work is nothing and work without talent is nothing. They have to work together. - Cristiano Ronaldo" width="100%">
 </a>
 
-<p>
-  <img src="https://komarev.com/ghpvc/?username=CH-JASWANTH-KUMAR&label=PROFILE+VIEWS&color=E85D3F&style=flat-square&abbreviated=false" alt="Profile views" height="20" align="absmiddle">&nbsp;&nbsp;&nbsp;&middot;&nbsp;&nbsp;&nbsp;<img src="./assets/generated/pixel-red-panda.gif" alt="Original animated pixel-art red panda" width="76" align="absmiddle">
-</p>
-
-<p>
-  <a href="https://www.linkedin.com/in/jaswanth-kumar-chettupalli-7b0809333/"><img src="./assets/generated/icons/social/linkedin.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;<strong>CONNECT ON LINKEDIN</strong></a>
-</p>
-
 </div>
+
+<br>
+
+<!-- SECTION 07: THE LITTLE GARDEN & COMPACT FOOTER -->
+<table width="100%" cellspacing="10" cellpadding="0" border="0">
+  <tr>
+    <td width="66%" valign="middle">
+      <a href="./pet-garden/">
+        <img src="./assets/generated/pet-garden-preview.png" alt="THE LITTLE GARDEN · A QUIET PLACE TO PAUSE (PLAY WITH THE KITTENS ↗)" width="100%">
+      </a>
+    </td>
+    <td width="34%" valign="middle" align="center">
+      <p>
+        <img src="https://komarev.com/ghpvc/?username=CH-JASWANTH-KUMAR&label=PROFILE+VIEWS&color=E85D3F&style=flat-square&abbreviated=false" alt="Profile views" height="20">
+      </p>
+      <p>
+        <img src="./assets/generated/pixel-red-panda.gif" alt="Original animated pixel-art red panda" width="68">
+      </p>
+      <p>
+        <sub><strong>CURIOUS BY NATURE. BUILT WITH PURPOSE.</strong></sub>
+      </p>
+      <p>
+        <a href="https://www.linkedin.com/in/jaswanth-kumar-chettupalli-7b0809333/"><img src="./assets/generated/icons/social/linkedin.svg" alt="" width="16" height="16" align="absmiddle">&nbsp;<strong>LET'S CONNECT</strong></a>
+      </p>
+    </td>
+  </tr>
+</table>

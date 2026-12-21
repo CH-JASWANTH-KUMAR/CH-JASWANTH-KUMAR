@@ -1,0 +1,227 @@
+:root {
+  --obsidian: #141210;
+  --walnut: #1E1A17;
+  --slate: #352E28;
+  --paper: #F4EFE6;
+  --stone: #A39A8E;
+  --persimmon: #E85D3F;
+  --sage: #7FB685;
+  --gold: #E5B869;
+  --font-mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--obsidian);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.shell {
+  width: 100%;
+  max-width: 820px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 12px;
+  flex-wrap: wrap;
+}
+
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--persimmon);
+  flex-shrink: 0;
+}
+
+h1 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--paper);
+}
+
+.sep {
+  color: var(--slate);
+}
+
+.subtitle {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--stone);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--slate);
+  background: var(--walnut);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 6px 11px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  border-color: var(--paper);
+  outline: none;
+}
+
+.btn-accent {
+  border-color: var(--persimmon);
+  color: var(--obsidian);
+  background: var(--persimmon);
+  font-weight: 700;
+}
+
+.btn-accent:hover,
+.btn-accent:focus-visible {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--obsidian);
+}
+
+.stage-wrap {
+  border: 1px solid var(--slate);
+  background: var(--obsidian);
+  padding: 10px;
+  position: relative;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 196;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+  background: var(--obsidian);
+  border: 1px solid var(--slate);
+}
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 4px 2px;
+  font-size: 10px;
+  color: var(--stone);
+  flex-wrap: wrap;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+}
+
+.swatch {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  border: 1px solid var(--slate);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 2px 0;
+  font-size: 10px;
+  color: var(--stone);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.note a {
+  color: var(--paper);
+  text-decoration: none;
+  border-bottom: 1px solid var(--slate);
+}
+
+.note a:hover {
+  border-color: var(--persimmon);
+}
+
+/* Preview capture mode hides external chrome so the README image stays pure garden */
+body.preview-mode {
+  padding: 0;
+  display: block;
+}
+
+body.preview-mode .shell {
+  max-width: none;
+}
+
+body.preview-mode .topbar,
+body.preview-mode .status-bar,
+body.preview-mode .note {
+  display: none;
+}
+
+body.preview-mode .stage-wrap {
+  padding: 0;
+  border: none;
+}
+
+body.preview-mode canvas {
+  border: 1px solid var(--slate);
+}
+
+@media (max-width: 560px) {
+  body {
+    padding: 14px 10px;
+  }
+  .btn {
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+}

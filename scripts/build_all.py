@@ -29,6 +29,7 @@ from PIL import Image, ImageChops
 from _theme import ICONS_OUT, PROJECT_SCREENSHOTS_DIR, ROOT, get_tokens, load_content
 from build_cards import build_cards, resolve_project_screenshot
 from build_icons import build_icons
+from generate_garden_preview import generate_garden_preview
 from generate_minecraft import generate_minecraft_gif
 from generate_panda import generate_panda
 from generate_portrait import generate_portrait
@@ -62,6 +63,7 @@ FORBIDDEN_README_PATTERNS = (
     "prefers-color-scheme: light",
     "contribution-snake.gif",
     "Designed in Risograph Studio · CH Jaswanth Kumar Chettupalli · Built from content.json",
+    "FORGE",
     "—",
     "&mdash;",
     "mailto:",
@@ -105,8 +107,11 @@ def render_readme(content: dict[str, Any]) -> Path:
     proj_intro = proj_sec.get("intro", "A selection of products, experiments and systems I've worked on.")
     footer = content["footer"]
     quote = footer["quote"]
+    garden = footer["pet_garden"]
+    garden_href = garden.get("live_url") or f"./{garden['app_dir']}/"
     views_url = footer["profile_views"]["url"]
-    linkedin_cta = footer.get("linkedin_cta", "CONNECT ON LINKEDIN")
+    closing_line = footer.get("closing_line", "CURIOUS BY NATURE. BUILT WITH PURPOSE.")
+    linkedin_cta = footer.get("linkedin_cta", "LET'S CONNECT")
 
     p1, p2, p3, p4 = projects[0], projects[1], projects[2], projects[3]
 
@@ -120,7 +125,7 @@ def render_readme(content: dict[str, Any]) -> Path:
 <br>
 
 <!-- SECTION 02: EXPERIENCE, CURRENT ROLE & COMMUNITIES -->
-<img src="./assets/generated/experience-timeline.gif" alt="Experience: Co-Founder at Flashin Studio (100K+ raised); formerly Xentro, Webbheads, Out D Box Agency; FORGE Network leadership and communities" width="100%">
+<img src="./assets/generated/experience-timeline.gif" alt="Experience: Co-Founder at Flashin Studio (100K+ raised); formerly Xentro, Webbheads, Out D Box Agency; and communities" width="100%">
 
 </div>
 
@@ -160,15 +165,34 @@ def render_readme(content: dict[str, Any]) -> Path:
   <img src="./{quote['card_output']}" alt="{quote['text']} - {quote['author']}" width="100%">
 </a>
 
-<p>
-  <img src="{views_url}" alt="Profile views" height="20" align="absmiddle">&nbsp;&nbsp;&nbsp;&middot;&nbsp;&nbsp;&nbsp;<img src="./{footer['panda_gif']}" alt="Original animated pixel-art red panda" width="76" align="absmiddle">
-</p>
-
-<p>
-  <a href="{linkedin_url}"><img src="./assets/generated/icons/social/linkedin.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;<strong>{linkedin_cta}</strong></a>
-</p>
-
 </div>
+
+<br>
+
+<!-- SECTION 07: THE LITTLE GARDEN & COMPACT FOOTER -->
+<table width="100%" cellspacing="10" cellpadding="0" border="0">
+  <tr>
+    <td width="66%" valign="middle">
+      <a href="{garden_href}">
+        <img src="./{garden['preview_image']}" alt="{garden['title']} · {garden['subtitle']} ({garden['cta']})" width="100%">
+      </a>
+    </td>
+    <td width="34%" valign="middle" align="center">
+      <p>
+        <img src="{views_url}" alt="Profile views" height="20">
+      </p>
+      <p>
+        <img src="./{footer['panda_gif']}" alt="Original animated pixel-art red panda" width="68">
+      </p>
+      <p>
+        <sub><strong>{closing_line}</strong></sub>
+      </p>
+      <p>
+        <a href="{linkedin_url}"><img src="./assets/generated/icons/social/linkedin.svg" alt="" width="16" height="16" align="absmiddle">&nbsp;<strong>{linkedin_cta}</strong></a>
+      </p>
+    </td>
+  </tr>
+</table>
 """
     readme_path = ROOT / "README.md"
     readme_path.write_text(readme, encoding="utf-8")
@@ -349,12 +373,16 @@ def main() -> None:
     print(f"       -> {r_port.relative_to(ROOT)} ({r_port.stat().st_size // 1024} KB)")
     print(f"       -> {r_card.relative_to(ROOT)} ({r_card.stat().st_size // 1024} KB)")
 
-    print("[9/10] Rendering editorial cards (equal-sized 2x2 project grid) ...")
+    print("[9/11] Capturing live pet-garden README preview ...")
+    g_preview = generate_garden_preview()
+    print(f"       -> {g_preview.relative_to(ROOT)} ({g_preview.stat().st_size // 1024} KB)")
+
+    print("[10/11] Rendering editorial cards (equal-sized 2x2 project grid) ...")
     cards = build_cards(regenerate_snake=False)
     for card in cards:
         print(f"       -> {card.relative_to(ROOT)} ({card.stat().st_size // 1024} KB)")
 
-    print("[10/10] Building semantic README.md & validating ...")
+    print("[11/11] Building semantic README.md & validating ...")
     readme_path = render_readme(content)
     print(f"       -> {readme_path.relative_to(ROOT)}")
     validate(content, readme_path)
