@@ -65,7 +65,7 @@
 
 <!-- SECTION 06: CRISTIANO RONALDO EDITORIAL QUOTE -->
 <a href="https://www.vogue.pt/sports-issue-english-version-competition-spirit">
-  <img src="./assets/generated/ronaldo-quote.png" alt="Talent without work is nothing and work without talent is nothing. They have to work together. - Cristiano Ronaldo" width="100%">
+  <img src="./assets/generated/ronaldo-quote.png" alt="Talent without hard work is nothing. - Cristiano Ronaldo" width="100%">
 </a>
 
 </div>
@@ -77,7 +77,7 @@
   <tr>
     <td width="66%" valign="middle">
       <a href="https://petgarden-puce.vercel.app/">
-        <img src="./assets/generated/pet-garden-preview.gif" alt="THE LITTLE GARDEN · A QUIET PLACE TO PAUSE (PLAY THE INTERACTIVE GARDEN ↗)" width="100%">
+        <img src="./assets/generated/pet-garden-preview.png" alt="THE LITTLE GARDEN · A QUIET PLACE TO PAUSE (PLAY THE LIVE GARDEN ↗)" width="100%">
       </a>
     </td>
     <td width="34%" valign="middle" align="center">

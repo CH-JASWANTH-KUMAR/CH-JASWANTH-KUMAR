@@ -1,6 +1,7 @@
-/* The Little Garden v2 — PixiJS 8.24.0 + Official CC0 Sprites
- * Cats: LuizMelo Pet Cats Pack (CC0) — 50x50 frames, 9 animations per cat
- * Environment & Weather: SpritePilot (CC0) — 4-layer Forest parallax + 8 weather strips
+/* The Little Garden v2 - PixiJS 8.24.0 + Official CC0 Sprites
+ * Cats: LuizMelo Pet Cats Pack (CC0) - 50x50 frames, 9 animations per cat
+ * Environment & Weather: SpritePilot (CC0) - 4-layer Forest parallax + 8 weather strips
+ * Behaviour Engine: Autonomous PetBrain adapted from Webmeji (Unlicense)
  * Palette: Locked Risograph Studio tokens
  */
 import {
@@ -15,6 +16,7 @@ import {
   TextureStyle,
   TilingSprite,
 } from "pixi.js";
+import { PetBrain, SUPPORTED_ANIMATIONS } from "./behaviour.js";
 
 // Enforce crisp nearest-neighbour filtering globally BEFORE loading any texture
 TextureStyle.defaultOptions.scaleMode = "nearest";
@@ -136,34 +138,31 @@ const CAT_SPECS = [
     id: "marmalade",
     name: "Marmalade",
     trait: "curious",
-    x: 78,
+    x: 82,
     speed: 38,
     facing: 1,
-    initialState: "walk",
     shelterX: 72,
     phrases: ["mrrp!", "meow!", "yarn?", "hi!"],
   },
   {
     id: "mochi",
     name: "Mochi",
-    trait: "friendly",
+    trait: "relaxed",
     x: 192,
-    speed: 30,
-    facing: 1,
-    initialState: "walk",
+    speed: 28,
+    facing: -1,
     shelterX: 292,
-    phrases: ["purr", "hi!", "pet?", "mew!"],
+    phrases: ["purr", "zzz", "pet?", "mew!"],
   },
   {
     id: "mocha",
     name: "Mocha",
-    trait: "sleepy",
-    x: 306,
-    speed: 24,
+    trait: "playful",
+    x: 304,
+    speed: 34,
     facing: -1,
-    initialState: "walk",
     shelterX: 308,
-    phrases: ["zzz", "yawn...", "cozy", "purr"],
+    phrases: ["mrrp!", "play?", "hi!", "boop!"],
   },
 ];
 
@@ -263,7 +262,7 @@ async function init() {
 
   // Midnight stars & crescent moon (visible in Night preset)
   const nightLayer = new Container();
-  // Crisp pixel crescent moon (true polygon — no dark box cutout over twilight sky)
+  // Crisp pixel crescent moon (true polygon - no dark box cutout over twilight sky)
   const moonG = new Graphics();
   moonG.rect(334, 18, 6, 2).fill(PALETTE.paper);
   moonG.rect(332, 20, 4, 2).fill(PALETTE.paper);
@@ -324,6 +323,7 @@ async function init() {
 
   // Cats container (rendered crisp on top of background, under front rain)
   const catsLayer = new Container();
+  catsLayer.sortableChildren = true;
   app.stage.addChild(catsLayer);
 
   // Foreground weather FX layer
@@ -479,20 +479,34 @@ async function init() {
 
     catsLayer.addChild(holder);
 
+    const brain = new PetBrain(spec, {
+      minX: MIN_X,
+      maxX: MAX_X,
+      midX: LOGICAL_W * 0.5,
+    });
+
     const cat = {
       ...spec,
       holder,
       sprite,
+      shadow,
       animTextures,
       bubbleBox,
       bubbleG,
       bubbleText,
       bubbleTimer: 0,
-      state: spec.initialState,
-      stateTimer: 2.5 + Math.random() * 2.5,
-      targetX: null,
+      brain,
       hopY: 0,
       hopVy: 0,
+      dragging: false,
+      falling: false,
+      fallVy: 0,
+      dragOffsetX: 0,
+      dragOffsetY: 0,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragMoved: false,
+      blockedTime: 0,
     };
 
     function playAnim(key) {
@@ -508,6 +522,12 @@ async function init() {
       }
     }
 
+    function setFacing(dir) {
+      if (!dir) return;
+      cat.facing = dir >= 0 ? 1 : -1;
+      cat.sprite.scale.set(cat.facing * CAT_SCALE, CAT_SCALE);
+    }
+
     function speak(msg, secs = 1.8) {
       cat.bubbleText.text = msg;
       const bw = Math.ceil(cat.bubbleText.width) + 8;
@@ -521,61 +541,129 @@ async function init() {
       cat.bubbleTimer = secs;
     }
 
+    function applyBehaviour(name, opts = {}, isInterrupt = false) {
+      const def = isInterrupt
+        ? cat.brain.interrupt(name, cat.holder.x, opts)
+        : cat.brain.startBehaviour(name, cat.holder.x, opts);
+      if (cat.brain.targetX !== null) {
+        const dx = cat.brain.targetX - cat.holder.x;
+        if (Math.abs(dx) > 2) setFacing(dx);
+      }
+      playAnim(def.anim);
+      return def;
+    }
+
     cat.playAnim = playAnim;
+    cat.setFacing = setFacing;
     cat.speak = speak;
-    playAnim(cat.state);
+    cat.applyBehaviour = applyBehaviour;
+
+    // Independent initial behaviours so each cat starts with its own distinct rhythm
+    if (cat.id === "marmalade") {
+      applyBehaviour("explore", { targetX: 224 });
+    } else if (cat.id === "mochi") {
+      applyBehaviour("sit", { minDuration: 1.8, maxDuration: 3.4 });
+    } else {
+      applyBehaviour("wander", { targetX: 162 });
+    }
 
     holder.on("pointerover", () => {
-      if (cat.state !== "sleeping1") {
+      if (!cat.brain.isSleeping() && !cat.dragging) {
         cat.speak("?", 0.8);
       }
     });
 
     holder.on("pointerdown", (ev) => {
       ev.stopPropagation();
-      if (cat.state === "sleeping1") {
-        cat.state = "stretching";
-        cat.playAnim("stretching");
-        cat.stateTimer = 2.4;
-        cat.speak("yawn...", 1.6);
-        setStatus(`${cat.name} woke up and stretched.`);
-      } else {
-        cat.state = "meow";
-        cat.playAnim("meow");
-        cat.stateTimer = 1.3;
-        cat.hopVy = -68;
-        const msg = cat.phrases[Math.floor(Math.random() * cat.phrases.length)];
-        cat.speak(msg, 1.5);
-        setStatus(`You petted ${cat.name} (${cat.trait}).`);
-      }
+      const pos = ev.global;
+      activeDragCat = cat;
+      cat.dragStartX = pos.x;
+      cat.dragStartY = pos.y;
+      cat.dragOffsetX = cat.holder.x - pos.x;
+      cat.dragOffsetY = cat.holder.y - pos.y;
+      cat.dragMoved = false;
+      cat.dragging = false;
     });
 
     cats.push(cat);
   }
 
-  // Click empty ground to call nearest awake cat
-  bgLayer.eventMode = "static";
-  bgLayer.on("pointerdown", (ev) => {
+  // Global drag-and-drop (Webmeji-inspired) while preserving short click-to-pet/wake
+  let activeDragCat = null;
+  app.stage.eventMode = "static";
+  app.stage.hitArea = new Rectangle(0, 0, LOGICAL_W, LOGICAL_H);
+  app.stage.on("pointermove", (ev) => {
+    if (!activeDragCat) return;
+    const pos = ev.global;
+    const dist = Math.hypot(pos.x - activeDragCat.dragStartX, pos.y - activeDragCat.dragStartY);
+    if (!activeDragCat.dragging && dist >= 6) {
+      activeDragCat.dragging = true;
+      activeDragCat.dragMoved = true;
+      activeDragCat.falling = false;
+      activeDragCat.playAnim("idle");
+      activeDragCat.speak("!", 0.9);
+      setStatus(`Carrying ${activeDragCat.name}...`);
+    }
+    if (activeDragCat.dragging) {
+      activeDragCat.holder.x = Math.max(MIN_X, Math.min(MAX_X, pos.x + activeDragCat.dragOffsetX));
+      activeDragCat.holder.y = Math.max(42, Math.min(GROUND_Y, pos.y + activeDragCat.dragOffsetY));
+      activeDragCat.shadow.alpha = Math.max(0.18, 1 - (GROUND_Y - activeDragCat.holder.y) / 140);
+      activeDragCat.shadow.y = GROUND_Y - activeDragCat.holder.y;
+    }
+  });
+
+  function finishDrag() {
+    if (!activeDragCat) return;
+    const cat = activeDragCat;
+    activeDragCat = null;
+    if (cat.dragMoved) {
+      cat.dragging = false;
+      if (cat.holder.y < GROUND_Y - 2) {
+        cat.falling = true;
+        cat.fallVy = 0;
+      } else {
+        cat.holder.y = GROUND_Y;
+        cat.shadow.y = 0;
+        cat.shadow.alpha = 1;
+        cat.applyBehaviour("observe", { minDuration: 0.9, maxDuration: 1.8 }, true);
+      }
+      setStatus(`${cat.name} landed softly.`);
+      return;
+    }
+    // Short click: pet or wake
+    if (cat.brain.isSleeping()) {
+      cat.applyBehaviour("stretch", { minDuration: 1.5, maxDuration: 2.1 }, true);
+      cat.speak("yawn...", 1.6);
+      setStatus(`${cat.name} woke up and stretched.`);
+    } else {
+      cat.applyBehaviour("social", { minDuration: 1.2, maxDuration: 1.7 }, true);
+      cat.hopVy = -68;
+      const msg = cat.phrases[Math.floor(Math.random() * cat.phrases.length)];
+      cat.speak(msg, 1.5);
+      setStatus(`You petted ${cat.name} (${cat.trait}).`);
+    }
+  }
+  app.stage.on("pointerup", finishDrag);
+  app.stage.on("pointerupoutside", finishDrag);
+
+  // Click empty ground/sky to call nearest awake cat (cat holders stopPropagation)
+  app.stage.on("pointerdown", (ev) => {
+    if (activeDragCat) return;
     const pos = ev.global;
     const tx = Math.max(MIN_X, Math.min(MAX_X, pos.x));
     const awake = cats
-      .filter((c) => c.state !== "sleeping1")
+      .filter((c) => !c.brain.isSleeping() && !c.dragging)
       .sort((a, b) => Math.abs(a.holder.x - tx) - Math.abs(b.holder.x - tx));
     const chosen = awake[0] || cats[0];
-    chosen.targetX = tx;
-    chosen.state = "walk";
-    chosen.facing = tx >= chosen.holder.x ? 1 : -1;
-    chosen.sprite.scale.set(chosen.facing * CAT_SCALE, CAT_SCALE);
-    chosen.playAnim("walk");
-    chosen.stateTimer = 5.0;
+    chosen.applyBehaviour("wander", { targetX: tx, minDuration: 4.5, maxDuration: 6.5 }, true);
     chosen.speak("!", 0.7);
     setStatus(`${chosen.name} is trotting over.`);
   });
 
   // Weather switcher (no page reload, preserves cat positions & state!)
-  let currentWeather = "dusk";
+  let currentWeather = "autumn";
   function applyWeather(key) {
-    const preset = WEATHER_PRESETS[key] || WEATHER_PRESETS.dusk;
+    const preset = WEATHER_PRESETS[key] || WEATHER_PRESETS.autumn;
     currentWeather = key;
     skySprite.tint = preset.skyTint;
     farSprite.tint = preset.layerTint;
@@ -613,15 +701,13 @@ async function init() {
 
     const chaser =
       cats
-        .filter((c) => c.state !== "sleeping1")
+        .filter((c) => !c.brain.isSleeping() && !c.dragging)
         .sort((a, b) => {
-          const biasA = a.trait === "curious" ? -50 : 0;
-          const biasB = b.trait === "curious" ? -50 : 0;
+          const biasA = a.trait === "curious" || a.trait === "playful" ? -42 : 0;
+          const biasB = b.trait === "curious" || b.trait === "playful" ? -42 : 0;
           return Math.abs(a.holder.x - yarn.x) + biasA - (Math.abs(b.holder.x - yarn.x) + biasB);
         })[0] || cats[0];
-    chaser.state = "run";
-    chaser.playAnim("run");
-    chaser.stateTimer = 5.5;
+    chaser.applyBehaviour("run", { targetX: yarn.x, minDuration: 4.5, maxDuration: 6.2 }, true);
     chaser.speak("!", 0.8);
     setStatus(`${chaser.name} is chasing the yarn ball!`);
   }
@@ -629,10 +715,8 @@ async function init() {
   function wakeAll() {
     let count = 0;
     for (const c of cats) {
-      if (c.state === "sleeping1") {
-        c.state = "stretching";
-        c.playAnim("stretching");
-        c.stateTimer = 2.4;
+      if (c.brain.isSleeping()) {
+        c.applyBehaviour("stretch", { minDuration: 1.5, maxDuration: 2.2 }, true);
         c.speak("yawn...", 1.5);
         count++;
       }
@@ -682,83 +766,34 @@ async function init() {
     if (ev.key === "y" || ev.key === "Y") throwYarn();
   });
 
-  function isMovingState(state) {
-    return state === "walk" || state === "run";
-  }
-
-  function startWalking(c, minSec = 3.2, maxSec = 5.6) {
-    c.state = "walk";
-    if (c.holder.x > LOGICAL_W * 0.72) c.facing = -1;
-    else if (c.holder.x < LOGICAL_W * 0.28) c.facing = 1;
-    else c.facing = Math.random() < 0.5 ? 1 : -1;
-    c.sprite.scale.set(c.facing * CAT_SCALE, CAT_SCALE);
-    c.stateTimer = minSec + Math.random() * (maxSec - minSec);
-    c.playAnim("walk");
-  }
-
-  function pickNextState(c) {
-    const r = Math.random();
-    if (currentWeather === "rain" && r < 0.30) {
-      c.targetX = c.shelterX;
-      c.state = "sitting";
-      c.playAnim("sitting");
-      c.stateTimer = 2.6 + Math.random() * 1.8;
-      return;
-    }
-    if (currentWeather === "night" && r < 0.32) {
-      c.state = r < 0.18 ? "sleeping1" : "sitting";
-      c.playAnim(c.state);
-      c.stateTimer = 2.8 + Math.random() * 2.0;
-      return;
-    }
-    if (c.trait === "sleepy") {
-      if (r < 0.42) { startWalking(c, 3.0, 5.2); return; }
-      else if (r < 0.62) c.state = "sleeping1";
-      else if (r < 0.80) c.state = "sitting";
-      else c.state = "licking_1";
-    } else if (c.trait === "friendly") {
-      if (r < 0.52) { startWalking(c, 3.2, 5.6); return; }
-      else if (r < 0.68) c.state = "idle";
-      else if (r < 0.82) c.state = "sitting";
-      else if (r < 0.92) c.state = "licking_1";
-      else c.state = "stretching";
-    } else {
-      if (r < 0.64) { startWalking(c, 3.4, 6.0); return; }
-      else if (r < 0.78) {
-        c.state = "run";
-        c.facing = c.holder.x > LOGICAL_W * 0.65 ? -1 : (c.holder.x < LOGICAL_W * 0.35 ? 1 : (Math.random() < 0.5 ? 1 : -1));
-        c.sprite.scale.set(c.facing * CAT_SCALE, CAT_SCALE);
-        c.stateTimer = 1.6 + Math.random() * 1.2;
-        c.playAnim("run");
-        return;
-      }
-      else if (r < 0.90) c.state = "idle";
-      else c.state = "itch";
-    }
-    c.stateTimer = 1.8 + Math.random() * 2.0;
-    c.playAnim(c.state);
-  }
-
+  // Reusable scratch buffer for neighbour queries (zero per-frame heap churn)
+  const otherScratch = [];
   let worldTime = 0;
+
   // Read-only state snapshot for automated QA verification
   window.__GARDEN_STATE__ = () => ({
     weather: currentWeather,
     paused: userPaused,
     reducedMode,
     osReducedMotion,
+    supportedAnimations: SUPPORTED_ANIMATIONS,
     worldTime: Number(worldTime.toFixed(2)),
     cats: cats.map((c) => ({
       id: c.id,
+      trait: c.trait,
       x: Number(c.holder.x.toFixed(1)),
       y: Number(c.holder.y.toFixed(1)),
-      state: c.state,
+      facing: c.facing,
+      behaviour: c.brain.behaviour,
+      anim: c.brain.anim,
+      targetX: c.brain.targetX !== null ? Number(c.brain.targetX.toFixed(1)) : null,
       scale: Math.abs(c.sprite.scale.x),
     })),
   });
 
   app.ticker.add((ticker) => {
-    // Always pause when explicitly paused or hidden/off-screen.
-    // Reduced-motion preference tones down ambient effects instead of freezing the app.
+    // Pause when explicitly paused, tab hidden, or scrolled off-screen.
+    // Reduced-motion preference gently tones down ambient effects without freezing pets.
     if (userPaused || document.hidden || !isVisible) return;
     const rawDt = Math.min(0.05, ticker.deltaMS / 1000);
     const ambientScale = reducedMode ? 0.35 : 1;
@@ -865,80 +900,164 @@ async function init() {
       }
     }
 
-    // Guarantee at least one cat is always visibly exploring
-    const anyMoving = cats.some((c) => isMovingState(c.state) || c.targetX !== null);
-    if (!anyMoving) {
-      const candidate = [...cats].sort((a, b) => a.stateTimer - b.stateTimer)[0];
-      if (candidate) startWalking(candidate, 3.6, 5.8);
-    }
+    // Autonomous per-cat update (each PetBrain decides independently)
+    for (let i = 0; i < cats.length; i++) {
+      const c = cats[i];
+      c.brain.tickCooldowns(catDt);
 
-    // Update cats
-    for (const c of cats) {
       if (c.bubbleTimer > 0) {
         c.bubbleTimer -= catDt;
         if (c.bubbleTimer <= 0) c.bubbleBox.visible = false;
       }
 
+      if (c.dragging) {
+        c.holder.zIndex = 200;
+        continue;
+      }
+
+      // Gravity fall after drag release
+      if (c.falling) {
+        c.fallVy += 420 * catDt;
+        c.holder.y += c.fallVy * catDt;
+        if (c.holder.y >= GROUND_Y) {
+          c.holder.y = GROUND_Y;
+          c.falling = false;
+          c.fallVy = 0;
+          c.shadow.y = 0;
+          c.shadow.alpha = 1;
+          c.applyBehaviour("observe", { minDuration: 0.7, maxDuration: 1.4 }, true);
+        } else {
+          c.shadow.y = GROUND_Y - c.holder.y;
+          c.shadow.alpha = Math.max(0.18, 1 - (GROUND_Y - c.holder.y) / 140);
+        }
+        c.holder.zIndex = 120;
+        continue;
+      }
+
+      // Playful hop physics
       if (c.hopY < 0 || c.hopVy !== 0) {
         c.hopVy += 320 * catDt;
         c.hopY += c.hopVy * catDt;
         if (c.hopY >= 0) { c.hopY = 0; c.hopVy = 0; }
         c.holder.y = GROUND_Y + c.hopY;
+        c.shadow.y = -c.hopY;
       }
 
-      c.stateTimer -= catDt;
-      if (c.state === "run" && yarn.active) {
+      c.brain.timer -= catDt;
+      c.brain.elapsed += catDt;
+
+      // Active yarn chasing takes priority when running toward yarn
+      if (c.brain.behaviour === "run" && yarn.active) {
         const dx = yarn.x - c.holder.x;
         if (Math.abs(dx) > 18) {
-          c.facing = dx >= 0 ? 1 : -1;
-          c.sprite.scale.set(c.facing * CAT_SCALE, CAT_SCALE);
-          c.holder.x += c.facing * c.speed * 1.9 * catDt;
+          c.setFacing(dx);
+          c.holder.x += c.facing * c.speed * 1.85 * catDt;
         } else {
-          yarn.vx = c.facing * (70 + Math.random() * 20);
+          yarn.vx = c.facing * (68 + Math.random() * 24);
           yarn.vy = -78;
           yarn.restTimer = 0;
           c.hopVy = -58;
           c.speak("boop!", 0.9);
-          if (c.stateTimer <= 1.0) pickNextState(c);
+          c.brain.targetX = yarn.x + c.facing * 42;
+          if (c.brain.timer <= 0.8) {
+            c.applyBehaviour("observe", { minDuration: 1.0, maxDuration: 2.0 });
+          }
         }
-      } else if (c.state === "run") {
-        c.holder.x += c.facing * c.speed * 1.55 * catDt;
-        if (c.holder.x <= MIN_X) { c.holder.x = MIN_X; c.facing = 1; c.sprite.scale.set(CAT_SCALE, CAT_SCALE); }
-        if (c.holder.x >= MAX_X) { c.holder.x = MAX_X; c.facing = -1; c.sprite.scale.set(-CAT_SCALE, CAT_SCALE); }
-      } else if (c.targetX !== null) {
-        const dx = c.targetX - c.holder.x;
-        if (Math.abs(dx) > 6) {
-          c.facing = dx >= 0 ? 1 : -1;
-          c.sprite.scale.set(c.facing * CAT_SCALE, CAT_SCALE);
-          c.holder.x += c.facing * c.speed * catDt;
-          c.playAnim("walk");
+      } else if (c.brain.targetX !== null) {
+        const dx = c.brain.targetX - c.holder.x;
+        const speedMult = c.brain.getSpeedMultiplier() || 1;
+        const movePx = c.speed * speedMult * catDt;
+        if (Math.abs(dx) > 5) {
+          const prevX = c.holder.x;
+          c.setFacing(dx);
+          c.holder.x += Math.sign(dx) * Math.min(Math.abs(dx), movePx);
+          c.playAnim(c.brain.anim);
+          // Safety anti-stuck check if collision holds cat in place
+          if (Math.abs(c.holder.x - prevX) < 0.05) {
+            c.blockedTime += catDt;
+            if (c.blockedTime > 1.4) {
+              c.blockedTime = 0;
+              c.brain.targetX = null;
+              c.brain.timer = 0;
+            }
+          } else {
+            c.blockedTime = 0;
+          }
         } else {
-          c.targetX = null;
-          c.state = "sitting";
-          c.playAnim("sitting");
-          c.stateTimer = 2.2;
+          c.blockedTime = 0;
+          c.brain.targetX = null;
+          c.brain.timer = Math.min(c.brain.timer, 0.05);
         }
-      } else if (c.state === "walk") {
-        c.holder.x += c.facing * c.speed * catDt;
-        if (c.holder.x <= MIN_X) { c.holder.x = MIN_X; c.facing = 1; c.sprite.scale.set(CAT_SCALE, CAT_SCALE); }
-        if (c.holder.x >= MAX_X) { c.holder.x = MAX_X; c.facing = -1; c.sprite.scale.set(-CAT_SCALE, CAT_SCALE); }
       }
 
-      if (c.stateTimer <= 0 && c.targetX === null) {
-        pickNextState(c);
+      // Autonomous decision transition when timer expires
+      if (c.brain.timer <= 0) {
+        otherScratch.length = 0;
+        for (let j = 0; j < cats.length; j++) {
+          if (j === i) continue;
+          otherScratch.push({
+            id: cats[j].id,
+            x: cats[j].holder.x,
+            behaviour: cats[j].brain.behaviour,
+          });
+        }
+        const def = c.brain.chooseNext(c.holder.x, {
+          weather: currentWeather,
+          yarn,
+          otherCats: otherScratch,
+        });
+        if (c.brain.targetX !== null) {
+          const dx = c.brain.targetX - c.holder.x;
+          if (Math.abs(dx) > 2) c.setFacing(dx);
+        }
+        if (c.brain.behaviour === "social") {
+          const msg = c.phrases[Math.floor(Math.random() * c.phrases.length)];
+          c.speak(msg, 1.3);
+        }
+        c.playAnim(def.anim);
       }
 
-      // Stronger collision separation scaled for 1.5x cats so sprites never overlap
-      for (const other of cats) {
-        if (other === c) continue;
+      // Smooth collision avoidance & separation (never stack or walk through)
+      for (let j = 0; j < cats.length; j++) {
+        if (j === i) continue;
+        const other = cats[j];
+        if (other.dragging || other.falling) continue;
         const dx = c.holder.x - other.holder.x;
         if (Math.abs(dx) < MIN_CAT_GAP) {
           const push = dx === 0 ? (c.id < other.id ? -1 : 1) : Math.sign(dx);
-          c.holder.x += push * 26 * catDt;
+          c.holder.x += push * 44 * catDt;
+          if (Math.abs(dx) < 38) {
+            c.holder.x += push * (38 - Math.abs(dx)) * 0.35;
+          }
+          // Gently steer away if both are wandering into each other
+          if (
+            c.brain.targetX !== null &&
+            other.brain.targetX !== null &&
+            Math.sign(c.brain.targetX - c.holder.x) === -push &&
+            Math.abs(dx) < MIN_CAT_GAP * 0.85
+          ) {
+            c.brain.targetX = Math.max(MIN_X, Math.min(MAX_X, c.holder.x + push * 72));
+          }
         }
       }
 
-      c.holder.x = Math.max(MIN_X, Math.min(MAX_X, c.holder.x));
+      // Clamp to walkable bounds & cleanly redirect at walls
+      if (c.holder.x <= MIN_X) {
+        c.holder.x = MIN_X;
+        if (c.facing < 0) c.setFacing(1);
+        if (c.brain.targetX !== null && c.brain.targetX <= MIN_X) {
+          c.brain.targetX = Math.min(MAX_X, MIN_X + 90);
+        }
+      } else if (c.holder.x >= MAX_X) {
+        c.holder.x = MAX_X;
+        if (c.facing > 0) c.setFacing(-1);
+        if (c.brain.targetX !== null && c.brain.targetX >= MAX_X) {
+          c.brain.targetX = Math.max(MIN_X, MAX_X - 90);
+        }
+      }
+
+      // Subtle depth order: active/moving cats layer slightly in front
+      c.holder.zIndex = c.brain.isMoving() ? 20 + i : 10 + i;
     }
   });
 }

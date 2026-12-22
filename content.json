@@ -103,7 +103,7 @@
       "Agentic AI",
       "AWS"
     ],
-    "intro": "Third-year CSE student building full-stack products, AI-powered applications, and agentic workflows — turning ideas into reliable software across frontend, backend, and cloud.",
+    "intro": "Third-year CSE student building full-stack products, AI-powered applications, and agentic workflows, turning ideas into reliable software across frontend, backend, and cloud.",
     "motto": "You don't need everything figured out to build something that matters.",
     "location": null,
     "graduation_year": 2028,
@@ -148,7 +148,7 @@
         "url": null,
         "verified": false,
         "source": "needs-confirmation",
-        "note": "Public repo ch-jaswanth-portfolio exists — supply live deployment URL if desired."
+        "note": "Public repo ch-jaswanth-portfolio exists; supply live deployment URL if desired."
       },
       "resume": {
         "label": "Resume",
@@ -537,7 +537,7 @@
   ],
   "footer": {
     "quote": {
-      "text": "Talent without work is nothing and work without talent is nothing. They have to work together.",
+      "text": "Talent without hard work is nothing.",
       "author": "Cristiano Ronaldo",
       "attribution": "",
       "source_url": "https://www.vogue.pt/sports-issue-english-version-competition-spirit",
@@ -557,10 +557,10 @@
     "pet_garden": {
       "title": "THE LITTLE GARDEN",
       "subtitle": "A QUIET PLACE TO PAUSE",
-      "cta": "PLAY THE INTERACTIVE GARDEN ↗",
+      "cta": "PLAY THE LIVE GARDEN ↗",
       "app_dir": "pet-garden",
       "live_url": "https://petgarden-puce.vercel.app/",
-      "preview_image": "assets/generated/pet-garden-preview.gif",
+      "preview_image": "assets/generated/pet-garden-preview.png",
       "note": "Live production Vercel deployment for The Little Garden (Autumn default)."
     },
     "closing_line": "CURIOUS BY NATURE. BUILT WITH PURPOSE.",
