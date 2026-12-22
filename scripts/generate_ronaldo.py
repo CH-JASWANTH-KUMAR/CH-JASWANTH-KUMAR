@@ -39,62 +39,45 @@ def _find_serif_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-def _balanced_wrap(text: str, max_width: int, font_size: int) -> tuple[list[str], int, int]:
-    """Use Pillow textbbox to choose balanced 2-3 lines with zero clipping or orphan words."""
-    quoted = f"\u201c{text}\u201d"
+def _fit_quote_lines(text: str, max_width: int, max_height: int) -> tuple[int, list[str], int, int]:
+    """Use Pillow textbbox to choose an elegant editorial serif size and clean line break."""
     probe = Image.new("RGB", (CARD_W, CARD_H))
     draw = ImageDraw.Draw(probe)
-    font = _find_serif_font(font_size)
+    words = text.split()
 
-    def width_of(line: str) -> int:
-        box = draw.textbbox((0, 0), line, font=font)
-        return int(box[2] - box[0])
+    def measure(size: int, lines: list[str]) -> tuple[int, int]:
+        font = _find_serif_font(size)
+        widths = [int(draw.textbbox((0, 0), ln, font=font)[2] - draw.textbbox((0, 0), ln, font=font)[0]) for ln in lines]
+        bh_box = draw.textbbox((0, 0), "Ag", font=font)
+        line_h = int(bh_box[3] - bh_box[1])
+        return max(widths), int(line_h * len(lines) * 1.24)
 
-    words = quoted.split()
-    # Try explicit balanced 3-line and 2-line splits first to avoid orphan words
-    best_lines: list[str] | None = None
-    best_score = 10**9
+    # Prefer a commanding single line for short quotes (if <= 42px fits cleanly)
+    for size in range(42, 31, -1):
+        w, h = measure(size, [text])
+        if w <= max_width and h <= max_height:
+            return size, [text], w, h
 
-    for target_lines in (2, 3):
-        if target_lines == 2:
-            for i in range(2, len(words) - 2):
-                lines = [" ".join(words[:i]), " ".join(words[i:])]
-                widths = [width_of(ln) for ln in lines]
-                if max(widths) <= max_width:
-                    imbalance = max(widths) - min(widths)
-                    if imbalance < best_score:
-                        best_score = imbalance
-                        best_lines = lines
-        else:
-            for i in range(2, len(words) - 4):
-                for j in range(i + 2, len(words) - 2):
-                    lines = [" ".join(words[:i]), " ".join(words[i:j]), " ".join(words[j:])]
-                    widths = [width_of(ln) for ln in lines]
-                    if max(widths) <= max_width:
-                        imbalance = max(widths) - min(widths)
-                        if imbalance < best_score:
-                            best_score = imbalance
-                            best_lines = lines
+    # Otherwise choose balanced 2-line split
+    for size in range(38, 22, -1):
+        best_lines: list[str] | None = None
+        best_imbalance = 10**9
+        for i in range(2, len(words) - 1):
+            lines = [" ".join(words[:i]), " ".join(words[i:])]
+            font = _find_serif_font(size)
+            ws = [int(draw.textbbox((0, 0), ln, font=font)[2] - draw.textbbox((0, 0), ln, font=font)[0]) for ln in lines]
+            if max(ws) <= max_width:
+                imb = abs(ws[0] - ws[1])
+                if imb < best_imbalance:
+                    best_imbalance = imb
+                    best_lines = lines
         if best_lines is not None:
-            break
+            w, h = measure(size, best_lines)
+            if h <= max_height:
+                return size, best_lines, w, h
 
-    if best_lines is None:
-        best_lines = [quoted]
-
-    line_widths = [width_of(ln) for ln in best_lines]
-    box_h = draw.textbbox((0, 0), "Ag\u201c\u201d", font=font)
-    line_h = int(box_h[3] - box_h[1])
-    return best_lines, max(line_widths), line_h * len(best_lines)
-
-
-def _pick_typography(text: str, max_width: int, max_height: int) -> tuple[int, list[str], int, int]:
-    """Select the largest crisp serif size (26..34px) that fits comfortably in 2-3 balanced lines."""
-    for size in range(32, 21, -1):
-        lines, max_w, total_h = _balanced_wrap(text, max_width, size)
-        if 2 <= len(lines) <= 3 and max_w <= max_width and total_h <= max_height:
-            return size, lines, max_w, total_h
-    lines, max_w, total_h = _balanced_wrap(text, max_width, 22)
-    return 22, lines, max_w, total_h
+    w, h = measure(24, [text])
+    return 24, [text], w, h
 
 
 def generate_ronaldo_portrait(tokens: dict[str, str]) -> Path:
@@ -155,13 +138,12 @@ def generate_ronaldo_card() -> tuple[Path, Path]:
     portrait = generate_ronaldo_portrait(tokens)
     uri = "data:image/png;base64," + base64.b64encode(portrait.read_bytes()).decode("ascii")
 
-    author = html.escape(quote["author"])
-    attribution = html.escape((quote.get("attribution") or "").strip())
-    attrib_suffix = f" &nbsp;&middot;&nbsp; {attribution}" if attribution else ""
+    raw_text = quote["text"].strip()
+    author = html.escape(quote["author"].strip())
 
-    # Measure with Pillow textbbox and choose balanced 2-3 line break + optimal font size
-    font_size, lines, max_line_w, est_h = _pick_typography(
-        quote["text"], max_width=TEXT_COL_W - 24, max_height=116
+    # Fit editorial serif size via Pillow textbbox (no em dash, no extra quote text)
+    font_size, lines, max_line_w, est_h = _fit_quote_lines(
+        raw_text, max_width=TEXT_COL_W - 24, max_height=110
     )
     quote_html = "<br>".join(html.escape(ln) for ln in lines)
 
@@ -205,22 +187,18 @@ def generate_ronaldo_card() -> tuple[Path, Path]:
   }}
   .frame img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
   .quote-col {{
-    flex: 1; height: 146px; padding-left: 28px; padding-right: 10px;
+    flex: 1; height: 146px; padding-left: 28px; padding-right: 12px;
     border-left: 2.5px solid var(--persimmon);
     display: flex; flex-direction: column; justify-content: center;
   }}
   .quote-text {{
     font-family: var(--font-serif); font-size: {font_size}px; font-style: italic;
-    font-weight: 400; line-height: 1.28; letter-spacing: -0.005em;
-    color: var(--paper); margin-bottom: 14px;
+    font-weight: 400; line-height: 1.24; letter-spacing: -0.01em;
+    color: var(--paper); margin-bottom: 16px;
   }}
   .attrib {{
-    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em;
     color: var(--stone); text-transform: uppercase;
-    display: flex; align-items: center; gap: 8px;
-  }}
-  .attrib .mark {{
-    display: inline-block; width: 14px; height: 2px; background: var(--persimmon);
   }}
   .attrib strong {{ color: var(--paper); font-weight: 700; }}
 </style></head>
@@ -234,7 +212,7 @@ def generate_ronaldo_card() -> tuple[Path, Path]:
     </div>
     <div class="quote-col">
       <p class="quote-text">{quote_html}</p>
-      <div class="attrib"><span class="mark"></span><strong>{author}</strong>{attrib_suffix}</div>
+      <p class="attrib"><strong>{author}</strong></p>
     </div>
   </div>
 </body></html>"""
@@ -250,7 +228,7 @@ def generate_ronaldo_card() -> tuple[Path, Path]:
         browser.close()
 
     print(
-        f"       (typography: {font_size}px, {len(lines)} lines, max_w={max_line_w}px/{TEXT_COL_W - 24}px, est_h={est_h}px)"
+        f"       (typography: {font_size}px, {len(lines)} line(s), max_w={max_line_w}px/{TEXT_COL_W - 24}px, est_h={est_h}px)"
     )
     return OUT_PORTRAIT, OUT_CARD
 
