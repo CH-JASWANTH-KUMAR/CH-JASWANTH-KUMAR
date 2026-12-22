@@ -21,9 +21,12 @@ TextureStyle.defaultOptions.scaleMode = "nearest";
 
 const LOGICAL_W = 384;
 const LOGICAL_H = 216;
-const GROUND_Y = 206; // Seat LuizMelo 50x50 paws squarely on SpritePilot grass line
-const MIN_X = 28;
-const MAX_X = LOGICAL_W - 28;
+const GROUND_Y = 204; // Seat LuizMelo 50x50 paws cleanly on SpritePilot grass line
+const CAT_SCALE = 1.5; // Crisp 1.5x enlargement (nearest-neighbour, un-recoloured)
+const CAT_ANCHOR_Y = 0.64; // Actual pixel paws sit at y=32 in 50x50 frames
+const MIN_X = 36;
+const MAX_X = LOGICAL_W - 36;
+const MIN_CAT_GAP = 54;
 
 const PALETTE = {
   obsidian: 0x141210,
@@ -133,33 +136,33 @@ const CAT_SPECS = [
     id: "marmalade",
     name: "Marmalade",
     trait: "curious",
-    x: 112,
-    speed: 34,
+    x: 78,
+    speed: 38,
     facing: 1,
     initialState: "walk",
-    shelterX: 74,
+    shelterX: 72,
     phrases: ["mrrp!", "meow!", "yarn?", "hi!"],
   },
   {
     id: "mochi",
     name: "Mochi",
     trait: "friendly",
-    x: 204,
-    speed: 26,
-    facing: -1,
-    initialState: "sitting",
-    shelterX: 296,
+    x: 192,
+    speed: 30,
+    facing: 1,
+    initialState: "walk",
+    shelterX: 292,
     phrases: ["purr", "hi!", "pet?", "mew!"],
   },
   {
     id: "mocha",
     name: "Mocha",
     trait: "sleepy",
-    x: 312,
-    speed: 20,
+    x: 306,
+    speed: 24,
     facing: -1,
-    initialState: "sleeping1",
-    shelterX: 306,
+    initialState: "walk",
+    shelterX: 308,
     phrases: ["zzz", "yawn...", "cozy", "purr"],
   },
 ];
@@ -179,6 +182,7 @@ const ANIM_LIST = [
 const statusText = document.getElementById("status-text");
 const btnYarn = document.getElementById("btn-yarn");
 const btnWake = document.getElementById("btn-wake");
+const btnAmbient = document.getElementById("btn-ambient");
 const btnMotion = document.getElementById("btn-motion");
 const wxButtons = Array.from(document.querySelectorAll(".wx-btn"));
 
@@ -311,6 +315,13 @@ async function init() {
   tintOverlay.rect(0, 0, LOGICAL_W, LOGICAL_H).fill(0xffffff);
   app.stage.addChild(tintOverlay);
 
+  // Subtle Warm Obsidian ground contrast band BEHIND cats so original sprites pop cleanly
+  const groundScrim = new Graphics();
+  groundScrim.rect(0, GROUND_Y - 30, LOGICAL_W, 12).fill({ color: PALETTE.obsidian, alpha: 0.16 });
+  groundScrim.rect(0, GROUND_Y - 18, LOGICAL_W, 18).fill({ color: PALETTE.obsidian, alpha: 0.30 });
+  groundScrim.rect(0, GROUND_Y, LOGICAL_W, LOGICAL_H - GROUND_Y).fill({ color: PALETTE.obsidian, alpha: 0.42 });
+  app.stage.addChild(groundScrim);
+
   // Cats container (rendered crisp on top of background, under front rain)
   const catsLayer = new Container();
   app.stage.addChild(catsLayer);
@@ -440,14 +451,14 @@ async function init() {
     holder.eventMode = "static";
     holder.cursor = "pointer";
 
-    // Crisp subtle ground shadow
+    // Crisp ground contact shadow for clear separation from foliage
     const shadow = new Graphics();
-    shadow.rect(-10, -1, 20, 2).fill({ color: PALETTE.obsidian, alpha: 0.50 });
+    shadow.rect(-15, -1, 30, 3).fill({ color: PALETTE.obsidian, alpha: 0.65 });
     holder.addChild(shadow);
 
     const sprite = new AnimatedSprite(animTextures.idle.frames);
-    sprite.anchor.set(0.5, 0.68); // Align cat paws squarely onto turf line
-    sprite.scale.set(spec.facing, 1);
+    sprite.anchor.set(0.5, CAT_ANCHOR_Y); // Align actual pixel paws (y=32) squarely on grass line
+    sprite.scale.set(spec.facing * CAT_SCALE, CAT_SCALE);
     holder.addChild(sprite);
 
     // Compact pixel speech bubble
@@ -502,10 +513,10 @@ async function init() {
       const bw = Math.ceil(cat.bubbleText.width) + 8;
       const bh = 12;
       cat.bubbleG.clear();
-      cat.bubbleG.rect(-bw / 2, -46, bw, bh).fill(PALETTE.paper);
-      cat.bubbleG.rect(-bw / 2, -46, bw, bh).stroke({ color: PALETTE.obsidian, width: 1 });
+      cat.bubbleG.rect(-bw / 2, -56, bw, bh).fill(PALETTE.paper);
+      cat.bubbleG.rect(-bw / 2, -56, bw, bh).stroke({ color: PALETTE.obsidian, width: 1 });
       cat.bubbleText.x = -bw / 2 + 4;
-      cat.bubbleText.y = -45;
+      cat.bubbleText.y = -55;
       cat.bubbleBox.visible = true;
       cat.bubbleTimer = secs;
     }
@@ -554,7 +565,7 @@ async function init() {
     chosen.targetX = tx;
     chosen.state = "walk";
     chosen.facing = tx >= chosen.holder.x ? 1 : -1;
-    chosen.sprite.scale.set(chosen.facing, 1);
+    chosen.sprite.scale.set(chosen.facing * CAT_SCALE, CAT_SCALE);
     chosen.playAnim("walk");
     chosen.stateTimer = 5.0;
     chosen.speak("!", 0.7);
@@ -641,9 +652,26 @@ async function init() {
     });
     observer.observe(stageEl);
   }
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const osReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let reducedMode = osReducedMotion;
+
+  function syncAmbientButton() {
+    if (!btnAmbient) return;
+    btnAmbient.textContent = reducedMode ? "Motion: Reduced" : "Motion: Full";
+    btnAmbient.setAttribute("aria-pressed", String(reducedMode));
+  }
+  syncAmbientButton();
+  if (osReducedMotion) {
+    setStatus("Reduced ambient motion active. Click Motion: Reduced for full animation.");
+  }
+
   btnYarn?.addEventListener("click", throwYarn);
   btnWake?.addEventListener("click", wakeAll);
+  btnAmbient?.addEventListener("click", () => {
+    reducedMode = !reducedMode;
+    syncAmbientButton();
+    setStatus(reducedMode ? "Reduced ambient motion enabled." : "Full motion enabled.");
+  });
   btnMotion?.addEventListener("click", () => {
     userPaused = !userPaused;
     btnMotion.textContent = userPaused ? "Resume" : "Pause";
@@ -654,59 +682,95 @@ async function init() {
     if (ev.key === "y" || ev.key === "Y") throwYarn();
   });
 
+  function isMovingState(state) {
+    return state === "walk" || state === "run";
+  }
+
+  function startWalking(c, minSec = 3.2, maxSec = 5.6) {
+    c.state = "walk";
+    if (c.holder.x > LOGICAL_W * 0.72) c.facing = -1;
+    else if (c.holder.x < LOGICAL_W * 0.28) c.facing = 1;
+    else c.facing = Math.random() < 0.5 ? 1 : -1;
+    c.sprite.scale.set(c.facing * CAT_SCALE, CAT_SCALE);
+    c.stateTimer = minSec + Math.random() * (maxSec - minSec);
+    c.playAnim("walk");
+  }
+
   function pickNextState(c) {
     const r = Math.random();
-    if (currentWeather === "rain" && r < 0.45) {
+    if (currentWeather === "rain" && r < 0.30) {
       c.targetX = c.shelterX;
       c.state = "sitting";
       c.playAnim("sitting");
-      c.stateTimer = 4.0 + Math.random() * 2.5;
+      c.stateTimer = 2.6 + Math.random() * 1.8;
       return;
     }
-    if (currentWeather === "night" && r < 0.45) {
-      c.state = r < 0.25 ? "sleeping1" : "sitting";
+    if (currentWeather === "night" && r < 0.32) {
+      c.state = r < 0.18 ? "sleeping1" : "sitting";
       c.playAnim(c.state);
-      c.stateTimer = 4.5 + Math.random() * 3.0;
+      c.stateTimer = 2.8 + Math.random() * 2.0;
       return;
     }
     if (c.trait === "sleepy") {
-      if (r < 0.42) c.state = "sleeping1";
-      else if (r < 0.65) c.state = "sitting";
-      else if (r < 0.80) c.state = "licking_1";
-      else c.state = "walk";
+      if (r < 0.42) { startWalking(c, 3.0, 5.2); return; }
+      else if (r < 0.62) c.state = "sleeping1";
+      else if (r < 0.80) c.state = "sitting";
+      else c.state = "licking_1";
     } else if (c.trait === "friendly") {
-      if (r < 0.28) c.state = "idle";
-      else if (r < 0.50) c.state = "sitting";
-      else if (r < 0.68) c.state = "licking_1";
-      else if (r < 0.80) c.state = "stretching";
-      else c.state = "walk";
+      if (r < 0.52) { startWalking(c, 3.2, 5.6); return; }
+      else if (r < 0.68) c.state = "idle";
+      else if (r < 0.82) c.state = "sitting";
+      else if (r < 0.92) c.state = "licking_1";
+      else c.state = "stretching";
     } else {
-      if (r < 0.46) c.state = "walk";
-      else if (r < 0.66) c.state = "idle";
-      else if (r < 0.82) c.state = "itch";
-      else c.state = "sitting";
+      if (r < 0.64) { startWalking(c, 3.4, 6.0); return; }
+      else if (r < 0.78) {
+        c.state = "run";
+        c.facing = c.holder.x > LOGICAL_W * 0.65 ? -1 : (c.holder.x < LOGICAL_W * 0.35 ? 1 : (Math.random() < 0.5 ? 1 : -1));
+        c.sprite.scale.set(c.facing * CAT_SCALE, CAT_SCALE);
+        c.stateTimer = 1.6 + Math.random() * 1.2;
+        c.playAnim("run");
+        return;
+      }
+      else if (r < 0.90) c.state = "idle";
+      else c.state = "itch";
     }
-    if (c.state === "walk") {
-      c.facing = c.holder.x > LOGICAL_W * 0.65 ? -1 : (c.holder.x < LOGICAL_W * 0.35 ? 1 : (Math.random() < 0.5 ? 1 : -1));
-      c.sprite.scale.set(c.facing, 1);
-      c.stateTimer = 2.4 + Math.random() * 2.5;
-    } else {
-      c.stateTimer = 2.6 + Math.random() * 3.0;
-    }
+    c.stateTimer = 1.8 + Math.random() * 2.0;
     c.playAnim(c.state);
   }
 
   let worldTime = 0;
+  // Read-only state snapshot for automated QA verification
+  window.__GARDEN_STATE__ = () => ({
+    weather: currentWeather,
+    paused: userPaused,
+    reducedMode,
+    osReducedMotion,
+    worldTime: Number(worldTime.toFixed(2)),
+    cats: cats.map((c) => ({
+      id: c.id,
+      x: Number(c.holder.x.toFixed(1)),
+      y: Number(c.holder.y.toFixed(1)),
+      state: c.state,
+      scale: Math.abs(c.sprite.scale.x),
+    })),
+  });
+
   app.ticker.add((ticker) => {
-    if (userPaused || reducedMotion || document.hidden || !isVisible) return;
-    const dt = Math.min(0.05, ticker.deltaMS / 1000);
-    worldTime += dt;
+    // Always pause when explicitly paused or hidden/off-screen.
+    // Reduced-motion preference tones down ambient effects instead of freezing the app.
+    if (userPaused || document.hidden || !isVisible) return;
+    const rawDt = Math.min(0.05, ticker.deltaMS / 1000);
+    const ambientScale = reducedMode ? 0.35 : 1;
+    const catDt = reducedMode ? rawDt * 0.65 : rawDt;
+    const dt = rawDt * ambientScale;
+    worldTime += rawDt;
 
     // Gentle multi-layer parallax drift
-    skySprite.tilePosition.x -= dt * 0.8;
-    farSprite.tilePosition.x -= dt * 2.2;
-    midSprite.tilePosition.x -= dt * 4.5;
-    nearSprite.tilePosition.x -= dt * 7.2;
+    skySprite.tilePosition.x -= dt * 0.9;
+    farSprite.tilePosition.x -= dt * 2.4;
+    midSprite.tilePosition.x -= dt * 4.8;
+    nearSprite.tilePosition.x -= dt * 7.6;
 
     // Drifting clouds
     if (cloudLayer.visible) {
@@ -719,15 +783,16 @@ async function init() {
     // Active weather motion
     const preset = WEATHER_PRESETS[currentWeather];
     if (preset.rain) {
-      for (const r of rainSprites) {
+      rainSprites.forEach((r, idx) => {
+        r.sprite.visible = !reducedMode || idx % 3 === 0;
         r.sprite.y += r.vy * dt;
         r.sprite.x -= 12 * dt;
         if (r.sprite.y > LOGICAL_H) {
           r.sprite.y = -32;
           r.sprite.x = ((r.sprite.x + 120) % LOGICAL_W);
         }
-      }
-      if (preset.lightning) {
+      });
+      if (preset.lightning && !reducedMode) {
         lightningTimer -= dt;
         if (lightningTimer <= 0) {
           lightning.visible = true;
@@ -735,28 +800,33 @@ async function init() {
           lightningTimer = 7 + Math.random() * 6;
         }
         if (lightning.visible && !lightning.playing) lightning.visible = false;
+      } else {
+        lightning.visible = false;
       }
     }
 
     if (preset.snow) {
-      for (const s of snowSprites) {
+      snowSprites.forEach((s, idx) => {
+        s.sprite.visible = !reducedMode || idx % 2 === 0;
         s.sprite.y += s.vy * dt;
         s.sprite.x = ((s.sprite.x + s.vx * dt) % LOGICAL_W + LOGICAL_W) % LOGICAL_W;
         if (s.sprite.y > LOGICAL_H) s.sprite.y = -32;
-      }
+      });
     }
 
     if (preset.leaves) {
-      for (const l of leafSprites) {
+      leafSprites.forEach((l, idx) => {
+        l.sprite.visible = !reducedMode || idx % 2 === 0;
         l.sprite.y += l.vy * dt;
         l.sprite.x += (l.vx + Math.sin(worldTime * 2 + l.phase) * 9) * dt;
         if (l.sprite.y > LOGICAL_H) l.sprite.y = -24;
         if (l.sprite.x > LOGICAL_W + 20) l.sprite.x = -24;
-      }
+      });
     }
 
     if (preset.wind) {
       for (const w of windSprites) {
+        w.visible = !reducedMode;
         w.x += 28 * dt;
         if (w.x > LOGICAL_W + 20) w.x = -40;
       }
@@ -765,57 +835,64 @@ async function init() {
     if (preset.fireflies) {
       for (const ff of fireflySprites) {
         ff.sprite.x = ((ff.sprite.x + ff.vx * dt) % LOGICAL_W + LOGICAL_W) % LOGICAL_W;
-        ff.sprite.y = ff.baseY + Math.sin(worldTime * 1.8 + ff.phase) * 6;
+        ff.sprite.y = ff.baseY + Math.sin(worldTime * 1.8 + ff.phase) * (reducedMode ? 2 : 6);
       }
     }
 
     if (preset.stars) {
       starSprites.forEach((st, i) => {
-        st.alpha = Math.sin(worldTime * 1.6 + i * 1.3) > 0.1 ? 0.95 : 0.35;
+        st.alpha = reducedMode ? 0.75 : (Math.sin(worldTime * 1.6 + i * 1.3) > 0.1 ? 0.95 : 0.35);
       });
     }
 
     // Yarn physics
     if (yarn.active) {
-      yarn.vy += 240 * dt;
-      yarn.x += yarn.vx * dt;
-      yarn.y += yarn.vy * dt;
+      yarn.vy += 240 * catDt;
+      yarn.x += yarn.vx * catDt;
+      yarn.y += yarn.vy * catDt;
       if (yarn.y >= GROUND_Y - 4) {
         yarn.y = GROUND_Y - 4;
         yarn.vy = Math.abs(yarn.vy) > 24 ? -yarn.vy * 0.56 : 0;
-        yarn.vx *= Math.pow(0.28, dt);
+        yarn.vx *= Math.pow(0.28, catDt);
       }
       if (yarn.x < 18) { yarn.x = 18; yarn.vx = Math.abs(yarn.vx) * 0.72; }
       if (yarn.x > LOGICAL_W - 18) { yarn.x = LOGICAL_W - 18; yarn.vx = -Math.abs(yarn.vx) * 0.72; }
       yarnG.x = yarn.x;
       yarnG.y = yarn.y;
       if (Math.abs(yarn.vx) < 2 && yarn.y >= GROUND_Y - 4.5) {
-        yarn.restTimer += dt;
+        yarn.restTimer += catDt;
         if (yarn.restTimer > 9) { yarn.active = false; yarnG.visible = false; }
       }
+    }
+
+    // Guarantee at least one cat is always visibly exploring
+    const anyMoving = cats.some((c) => isMovingState(c.state) || c.targetX !== null);
+    if (!anyMoving) {
+      const candidate = [...cats].sort((a, b) => a.stateTimer - b.stateTimer)[0];
+      if (candidate) startWalking(candidate, 3.6, 5.8);
     }
 
     // Update cats
     for (const c of cats) {
       if (c.bubbleTimer > 0) {
-        c.bubbleTimer -= dt;
+        c.bubbleTimer -= catDt;
         if (c.bubbleTimer <= 0) c.bubbleBox.visible = false;
       }
 
       if (c.hopY < 0 || c.hopVy !== 0) {
-        c.hopVy += 320 * dt;
-        c.hopY += c.hopVy * dt;
+        c.hopVy += 320 * catDt;
+        c.hopY += c.hopVy * catDt;
         if (c.hopY >= 0) { c.hopY = 0; c.hopVy = 0; }
         c.holder.y = GROUND_Y + c.hopY;
       }
 
-      c.stateTimer -= dt;
+      c.stateTimer -= catDt;
       if (c.state === "run" && yarn.active) {
         const dx = yarn.x - c.holder.x;
-        if (Math.abs(dx) > 16) {
+        if (Math.abs(dx) > 18) {
           c.facing = dx >= 0 ? 1 : -1;
-          c.sprite.scale.set(c.facing, 1);
-          c.holder.x += c.facing * c.speed * 1.9 * dt;
+          c.sprite.scale.set(c.facing * CAT_SCALE, CAT_SCALE);
+          c.holder.x += c.facing * c.speed * 1.9 * catDt;
         } else {
           yarn.vx = c.facing * (70 + Math.random() * 20);
           yarn.vy = -78;
@@ -824,36 +901,40 @@ async function init() {
           c.speak("boop!", 0.9);
           if (c.stateTimer <= 1.0) pickNextState(c);
         }
+      } else if (c.state === "run") {
+        c.holder.x += c.facing * c.speed * 1.55 * catDt;
+        if (c.holder.x <= MIN_X) { c.holder.x = MIN_X; c.facing = 1; c.sprite.scale.set(CAT_SCALE, CAT_SCALE); }
+        if (c.holder.x >= MAX_X) { c.holder.x = MAX_X; c.facing = -1; c.sprite.scale.set(-CAT_SCALE, CAT_SCALE); }
       } else if (c.targetX !== null) {
         const dx = c.targetX - c.holder.x;
-        if (Math.abs(dx) > 5) {
+        if (Math.abs(dx) > 6) {
           c.facing = dx >= 0 ? 1 : -1;
-          c.sprite.scale.set(c.facing, 1);
-          c.holder.x += c.facing * c.speed * dt;
+          c.sprite.scale.set(c.facing * CAT_SCALE, CAT_SCALE);
+          c.holder.x += c.facing * c.speed * catDt;
           c.playAnim("walk");
         } else {
           c.targetX = null;
           c.state = "sitting";
           c.playAnim("sitting");
-          c.stateTimer = 2.6;
+          c.stateTimer = 2.2;
         }
       } else if (c.state === "walk") {
-        c.holder.x += c.facing * c.speed * dt;
-        if (c.holder.x <= MIN_X) { c.holder.x = MIN_X; c.facing = 1; c.sprite.scale.set(1, 1); }
-        if (c.holder.x >= MAX_X) { c.holder.x = MAX_X; c.facing = -1; c.sprite.scale.set(-1, 1); }
+        c.holder.x += c.facing * c.speed * catDt;
+        if (c.holder.x <= MIN_X) { c.holder.x = MIN_X; c.facing = 1; c.sprite.scale.set(CAT_SCALE, CAT_SCALE); }
+        if (c.holder.x >= MAX_X) { c.holder.x = MAX_X; c.facing = -1; c.sprite.scale.set(-CAT_SCALE, CAT_SCALE); }
       }
 
       if (c.stateTimer <= 0 && c.targetX === null) {
         pickNextState(c);
       }
 
-      // Gentle collision separation so cats don't stack on top of one another
+      // Stronger collision separation scaled for 1.5x cats so sprites never overlap
       for (const other of cats) {
         if (other === c) continue;
         const dx = c.holder.x - other.holder.x;
-        if (Math.abs(dx) < 34) {
+        if (Math.abs(dx) < MIN_CAT_GAP) {
           const push = dx === 0 ? (c.id < other.id ? -1 : 1) : Math.sign(dx);
-          c.holder.x += push * 20 * dt;
+          c.holder.x += push * 26 * catDt;
         }
       }
 

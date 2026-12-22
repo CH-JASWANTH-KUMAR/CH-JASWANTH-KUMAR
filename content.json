@@ -539,6 +539,7 @@
     "quote": {
       "text": "Talent without work is nothing and work without talent is nothing. They have to work together.",
       "author": "Cristiano Ronaldo",
+      "attribution": "",
       "source_url": "https://www.vogue.pt/sports-issue-english-version-competition-spirit",
       "source_photo": "assets/source/ronaldo.jpeg",
       "portrait_output": "assets/generated/ronaldo-portrait.png",
@@ -556,10 +557,10 @@
     "pet_garden": {
       "title": "THE LITTLE GARDEN",
       "subtitle": "A QUIET PLACE TO PAUSE",
-      "cta": "PLAY WITH THE KITTENS ↗",
+      "cta": "PLAY THE INTERACTIVE GARDEN ↗",
       "app_dir": "pet-garden",
       "live_url": "https://petgarden-puce.vercel.app/",
-      "preview_image": "assets/generated/pet-garden-preview.png",
+      "preview_image": "assets/generated/pet-garden-preview.gif",
       "note": "Live production Vercel deployment for The Little Garden (Autumn default)."
     },
     "closing_line": "CURIOUS BY NATURE. BUILT WITH PURPOSE.",
