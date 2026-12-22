@@ -1,0 +1,17 @@
+{
+  "name": "pet-garden",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "pixi.js": "8.24.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  }
+}

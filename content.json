@@ -558,9 +558,9 @@
       "subtitle": "A QUIET PLACE TO PAUSE",
       "cta": "PLAY WITH THE KITTENS ↗",
       "app_dir": "pet-garden",
-      "live_url": null,
+      "live_url": "https://petgarden-puce.vercel.app/",
       "preview_image": "assets/generated/pet-garden-preview.png",
-      "note": "Set live_url once deployed (e.g. GitHub Pages or Vercel). Defaults to ./pet-garden/."
+      "note": "Live production Vercel deployment for The Little Garden (Autumn default)."
     },
     "closing_line": "CURIOUS BY NATURE. BUILT WITH PURPOSE.",
     "linkedin_cta": "LET'S CONNECT"

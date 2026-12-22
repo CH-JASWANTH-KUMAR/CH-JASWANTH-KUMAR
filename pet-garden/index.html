@@ -15,31 +15,37 @@
         <span class="sep" aria-hidden="true">/</span>
         <span class="subtitle">A quiet place to pause</span>
       </div>
-      <div class="controls" role="toolbar" aria-label="Garden controls">
-        <button id="btn-yarn" type="button" class="btn btn-accent">Throw Yarn</button>
-        <button id="btn-wake" type="button" class="btn">Wake All</button>
-        <button id="btn-motion" type="button" class="btn" aria-pressed="false">Pause</button>
-      </div>
+      <nav class="weather-bar" aria-label="Weather presets">
+        <button type="button" class="wx-btn" data-weather="dusk">DUSK</button>
+        <button type="button" class="wx-btn" data-weather="rain">RAIN</button>
+        <button type="button" class="wx-btn active" data-weather="autumn">AUTUMN</button>
+        <button type="button" class="wx-btn" data-weather="snow">SNOW</button>
+        <button type="button" class="wx-btn" data-weather="night">NIGHT</button>
+      </nav>
     </header>
 
-    <section class="stage-wrap" aria-label="Interactive pixel-art kitten garden">
-      <canvas id="garden" width="480" height="196"></canvas>
-      <div id="status-bar" class="status-bar" aria-live="polite">
-        <span id="status-text">Hover a kitten, click to pet, click the grass to call them, or throw yarn.</span>
-        <span class="legend">
-          <span><i class="swatch" style="background:#E85D3F"></i>Marmalade</span>
-          <span><i class="swatch" style="background:#F4EFE6"></i>Mochi</span>
-          <span><i class="swatch" style="background:#A39A8E"></i>Mocha</span>
-        </span>
+    <section class="stage-wrap" aria-label="Interactive pixel-art cat garden">
+      <div id="stage"></div>
+      <div class="status-bar" aria-live="polite">
+        <span id="status-text">Hover a cat, click to pet or wake, click the ground to call, or throw yarn.</span>
+        <div class="controls" role="toolbar" aria-label="Garden actions">
+          <button id="btn-yarn" type="button" class="btn btn-accent">Throw Yarn</button>
+          <button id="btn-wake" type="button" class="btn">Wake All</button>
+          <button id="btn-motion" type="button" class="btn" aria-pressed="false">Pause</button>
+        </div>
       </div>
     </section>
 
     <footer class="note">
-      <span>Original pixel art · Locked Risograph Studio palette</span>
-      <a href="https://github.com/CH-JASWANTH-KUMAR">CH-JASWANTH-KUMAR ↗</a>
+      <span class="legend">
+        <span><i class="swatch" style="background:#c48b3b"></i>Marmalade</span>
+        <span><i class="swatch" style="background:#F4EFE6"></i>Mochi</span>
+        <span><i class="swatch" style="background:#A39A8E"></i>Mocha</span>
+      </span>
+      <span>CC0 Sprites: LuizMelo &amp; SpritePilot · <a href="https://github.com/CH-JASWANTH-KUMAR">CH-JASWANTH-KUMAR ↗</a></span>
     </footer>
   </main>
 
-  <script src="./garden.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -76,7 +76,7 @@
 <table width="100%" cellspacing="10" cellpadding="0" border="0">
   <tr>
     <td width="66%" valign="middle">
-      <a href="./pet-garden/">
+      <a href="https://petgarden-puce.vercel.app/">
         <img src="./assets/generated/pet-garden-preview.png" alt="THE LITTLE GARDEN · A QUIET PLACE TO PAUSE (PLAY WITH THE KITTENS ↗)" width="100%">
       </a>
     </td>
