@@ -293,6 +293,29 @@ def validate(content: dict[str, Any], readme_path: Path) -> None:
     if not quote_card.is_file():
         errors.append(f"Missing Ronaldo quote card: {quote_card.relative_to(ROOT)}")
 
+    # 7d. Confirm pet garden preview is a valid animated looping GIF under 1 MB
+    garden_preview = ROOT / content["footer"]["pet_garden"]["preview_image"]
+    garden_frames = 0
+    if not garden_preview.is_file():
+        errors.append(f"Missing garden preview: {garden_preview.relative_to(ROOT)}")
+    else:
+        if garden_preview.stat().st_size > 1_048_576:
+            errors.append(f"Garden preview GIF exceeds 1 MB: {garden_preview.stat().st_size} bytes")
+        with Image.open(garden_preview) as gim:
+            if gim.format != "GIF":
+                errors.append(f"Garden preview is not a valid GIF (got {gim.format})")
+            garden_frames = getattr(gim, "n_frames", 1)
+            if garden_frames <= 1:
+                errors.append(f"Garden preview GIF is static (n_frames={garden_frames})")
+            if gim.info.get("loop") != 0:
+                errors.append(f"Garden preview GIF does not loop infinitely (loop={gim.info.get('loop')})")
+            gim.seek(0)
+            gf0 = gim.convert("RGB")
+            gim.seek(min(garden_frames - 1, garden_frames // 2))
+            gf_mid = gim.convert("RGB")
+            if ImageChops.difference(gf0, gf_mid).getbbox() is None:
+                errors.append("Garden preview GIF frames do not visibly change")
+
     # 8. Confirm project screenshots directory exists
     if not PROJECT_SCREENSHOTS_DIR.is_dir():
         errors.append("Missing directory: assets/source/project-screenshots/")
@@ -328,6 +351,7 @@ def validate(content: dict[str, Any], readme_path: Path) -> None:
     print(f"  - Generated Iconoir SVGs validated: {len(icon_svgs)} (explicit palette, 0 currentColor, 0 Ochre Gold)")
     print(f"  - Project cards identical dimensions: {next(iter(card_dims))}")
     print(f"  - Minecraft contribution GIF: {contrib_frames} frames, looping, deterministic motion verified")
+    print(f"  - Little Garden preview GIF: {garden_frames} frames, looping, {garden_preview.stat().st_size // 1024} KB")
     print("  - Profile-view counter: Komarev flat-square E85D3F (placed before LinkedIn)")
     print(f"  - README image references verified: {len(img_refs)}")
     print(f"  - LinkedIn standalone link count: {linkedin_count} (final element)")
